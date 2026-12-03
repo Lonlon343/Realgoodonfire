@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Flame, Loader2, LogOut, RefreshCw, ShieldCheck, Star, Trash2 } from 'lucide-react';
+import { ChevronDown, EyeOff, FileText, Flame, Loader2, LogOut, RefreshCw, ShieldCheck, Star, Trash2 } from 'lucide-react';
 import { Avatar } from '../components/Avatar';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { DatenschutzModal } from '../components/DatenschutzModal';
@@ -7,10 +7,73 @@ import { ProductDetailModal } from '../components/ProductDetailModal';
 import { StarRating } from '../components/StarRating';
 import { useAuth } from '../context/useAuth';
 import { useShop } from '../context/useShop';
+import { LEGAL_PAGES } from '../utils/legalRoutes';
+
+// "Ausgeblendete Nutzer": device-local list with "Wieder anzeigen" per entry.
+// The labels are quoted in the community rules (LegalContent).
+const HiddenUsersSection = () => {
+  const { hiddenUsers, unhideUser } = useShop();
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setIsExpanded((prev) => !prev)}
+        aria-expanded={isExpanded}
+        aria-controls="hidden-users-list"
+        className="w-full flex items-center gap-3 rounded-squircle px-4 py-3 text-left text-sm font-medium text-slate-500 transition-colors hover:bg-slate-50"
+      >
+        <EyeOff size={16} className="text-slate-400" />
+        <span className="flex-1">Ausgeblendete Nutzer</span>
+        {hiddenUsers.length > 0 ? (
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500">
+            {hiddenUsers.length}
+          </span>
+        ) : null}
+        <ChevronDown
+          size={16}
+          className={`text-slate-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      {isExpanded ? (
+        <div id="hidden-users-list" className="mt-1 mb-2 px-1">
+          {hiddenUsers.length === 0 ? (
+            <p className="rounded-squircle bg-white border border-slate-100 px-4 py-4 text-sm text-slate-400 shadow-sm">
+              Du hast niemanden ausgeblendet.
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {hiddenUsers.map((user) => (
+                <li
+                  key={user.userId}
+                  className="flex items-center gap-3 rounded-squircle bg-white border border-slate-100 px-4 py-3 shadow-sm"
+                >
+                  <Avatar name={user.userName} className="h-9 w-9 flex-shrink-0 rounded-full" />
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-800">
+                    {user.userName}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => unhideUser(user.userId)}
+                    className="flex-shrink-0 rounded-squircle border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-realgreen transition-all hover:border-emerald-300 hover:bg-emerald-100/80"
+                  >
+                    Wieder anzeigen
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+};
 
 export const ProfileView = () => {
   const { currentUser, authLoading, logout, deleteAccount, setIsLoginModalOpen, clearAuthError } = useAuth();
-  const { getUserReviews } = useShop();
+  const { getUserReviews, hiddenUsers } = useShop();
 
   const [userReviews, setUserReviews] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -20,7 +83,8 @@ export const ProfileView = () => {
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
-  const [isDatenschutzOpen, setIsDatenschutzOpen] = useState(false);
+  // null = closed, otherwise the LEGAL_PAGES page the overlay opens with.
+  const [legalPage, setLegalPage] = useState(null);
   const [detailProduct, setDetailProduct] = useState(null);
 
   useEffect(() => {
@@ -115,6 +179,11 @@ export const ProfileView = () => {
           >
             Einloggen oder registrieren
           </button>
+          {hiddenUsers.length > 0 ? (
+            <div className="mt-6 border-t border-slate-100 pt-4 text-left">
+              <HiddenUsersSection />
+            </div>
+          ) : null}
         </div>
       </div>
     );
@@ -233,10 +302,21 @@ export const ProfileView = () => {
 
         {/* Footer actions */}
         <section className="mt-8 border-t border-slate-200 pt-5 animate-slide-up-delay-3">
+          <HiddenUsersSection />
+
           <button
             type="button"
-            onClick={() => setIsDatenschutzOpen(true)}
-            className="w-full flex items-center gap-3 rounded-squircle px-4 py-3 text-left text-sm font-medium text-slate-500 transition-colors hover:bg-slate-50"
+            onClick={() => setLegalPage(LEGAL_PAGES.communityRules)}
+            className="mt-2 w-full flex items-center gap-3 rounded-squircle px-4 py-3 text-left text-sm font-medium text-slate-500 transition-colors hover:bg-slate-50"
+          >
+            <FileText size={16} className="text-slate-400" />
+            <span>Nutzungsregeln</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setLegalPage(LEGAL_PAGES.privacy)}
+            className="mt-2 w-full flex items-center gap-3 rounded-squircle px-4 py-3 text-left text-sm font-medium text-slate-500 transition-colors hover:bg-slate-50"
           >
             <ShieldCheck size={16} className="text-slate-400" />
             <span>Datenschutz &amp; Impressum</span>
@@ -278,8 +358,9 @@ export const ProfileView = () => {
       />
 
       <DatenschutzModal
-        isOpen={isDatenschutzOpen}
-        onClose={() => setIsDatenschutzOpen(false)}
+        isOpen={Boolean(legalPage)}
+        initialPage={legalPage ?? undefined}
+        onClose={() => setLegalPage(null)}
       />
 
       <ConfirmModal

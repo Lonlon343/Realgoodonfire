@@ -16,7 +16,7 @@ import { LegalPageView } from './views/LegalPageView';
 import { getLegalPage } from './utils/legalRoutes';
 
 function App() {
-  // Public legal pages (/datenschutz, /konto-loeschen) bypass the desktop
+  // Public legal pages (/datenschutz, /konto-loeschen, /nutzungsregeln) bypass the desktop
   // landing page, login and Firebase. The path is read once on load.
   const [legalPage] = useState(() => getLegalPage(window.location.pathname));
   const [activeTab, setActiveTab] = useState('home');

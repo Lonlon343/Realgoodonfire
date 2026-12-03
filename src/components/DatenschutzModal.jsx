@@ -1,32 +1,52 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { AccountDeletionContent, LegalContent } from './LegalContent';
+import { AccountDeletionContent, CommunityRulesContent, LegalContent } from './LegalContent';
+import { LEGAL_PAGES, LEGAL_PAGE_HEADINGS } from '../utils/legalRoutes';
 
-// In-app overlay of the legal texts. The account deletion page opens inside
-// the overlay (state, no navigation): the native app has no server route for
-// /konto-loeschen and a page load would drop the app state.
-export const DatenschutzModal = ({ isOpen, onClose }) => {
-  const [showAccountDeletion, setShowAccountDeletion] = useState(false);
+// In-app overlay of the legal texts. Linked pages (account deletion, community
+// rules, privacy) open inside the overlay (state, no navigation): the native
+// app has no server route for the public paths and a page load would drop the
+// app state. "Zurück" returns from a linked page to `initialPage`, then closes.
+export const DatenschutzModal = ({ isOpen, onClose, initialPage = LEGAL_PAGES.privacy }) => {
+  const [linkedPage, setLinkedPage] = useState(null);
   const scrollRef = useRef(null);
 
   if (!isOpen) return null;
+
+  const page = linkedPage ?? initialPage;
 
   const scrollToTop = () => {
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
   };
 
-  const openAccountDeletion = () => {
-    setShowAccountDeletion(true);
+  const openPage = (nextPage) => {
+    setLinkedPage(nextPage === initialPage ? null : nextPage);
     scrollToTop();
   };
 
   const handleBack = () => {
-    if (showAccountDeletion) {
-      setShowAccountDeletion(false);
+    if (linkedPage) {
+      setLinkedPage(null);
       scrollToTop();
       return;
     }
     onClose();
+  };
+
+  const renderContent = () => {
+    switch (page) {
+      case LEGAL_PAGES.accountDeletion:
+        return <AccountDeletionContent />;
+      case LEGAL_PAGES.communityRules:
+        return <CommunityRulesContent onOpenPrivacy={() => openPage(LEGAL_PAGES.privacy)} />;
+      default:
+        return (
+          <LegalContent
+            onOpenAccountDeletion={() => openPage(LEGAL_PAGES.accountDeletion)}
+            onOpenCommunityRules={() => openPage(LEGAL_PAGES.communityRules)}
+          />
+        );
+    }
   };
 
   return (
@@ -52,17 +72,13 @@ export const DatenschutzModal = ({ isOpen, onClose }) => {
           className="mt-3 text-xl font-black text-slate-900 tracking-tight"
           style={{ fontFamily: 'Poppins, sans-serif' }}
         >
-          {showAccountDeletion ? 'Konto löschen' : <>Impressum &amp; Datenschutz</>}
+          {LEGAL_PAGE_HEADINGS[page] ?? LEGAL_PAGE_HEADINGS[LEGAL_PAGES.privacy]}
         </h1>
       </div>
 
       {/* Content */}
       <div className="px-5 py-6 pb-24 max-w-2xl mx-auto space-y-8">
-        {showAccountDeletion ? (
-          <AccountDeletionContent />
-        ) : (
-          <LegalContent onOpenAccountDeletion={openAccountDeletion} />
-        )}
+        {renderContent()}
       </div>
     </div>
   );

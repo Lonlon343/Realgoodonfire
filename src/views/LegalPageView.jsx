@@ -1,15 +1,36 @@
 import { useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { AccountDeletionContent, LegalContent } from '../components/LegalContent';
-import { LEGAL_PAGES, LEGAL_PAGE_TITLES, LEGAL_PATHS } from '../utils/legalRoutes';
+import { AccountDeletionContent, CommunityRulesContent, LegalContent } from '../components/LegalContent';
+import { LEGAL_PAGES, LEGAL_PAGE_HEADINGS, LEGAL_PAGE_TITLES, LEGAL_PATHS } from '../utils/legalRoutes';
 
-const HEADINGS = {
-  [LEGAL_PAGES.privacy]: 'Impressum & Datenschutz',
-  [LEGAL_PAGES.accountDeletion]: 'Konto löschen',
+const renderContent = (page) => {
+  switch (page) {
+    case LEGAL_PAGES.accountDeletion:
+      return (
+        <>
+          <AccountDeletionContent />
+          <p className="text-sm text-slate-600">
+            Mehr dazu in der{' '}
+            <a
+              href={LEGAL_PATHS[LEGAL_PAGES.privacy]}
+              className="text-realgreen font-medium underline underline-offset-2"
+            >
+              Datenschutzerklärung
+            </a>
+            .
+          </p>
+        </>
+      );
+    case LEGAL_PAGES.communityRules:
+      return <CommunityRulesContent />;
+    default:
+      return <LegalContent />;
+  }
 };
 
-// Public web page for a legal text (/datenschutz, /konto-loeschen). Shown on
-// desktop and mobile alike, without login and without the app shell.
+// Public web page for a legal text (/datenschutz, /konto-loeschen,
+// /nutzungsregeln). Shown on desktop and mobile alike, without login and
+// without the app shell.
 export const LegalPageView = ({ page }) => {
   useEffect(() => {
     document.title = LEGAL_PAGE_TITLES[page];
@@ -28,30 +49,14 @@ export const LegalPageView = ({ page }) => {
             className="mt-3 text-xl font-black text-slate-900 tracking-tight"
             style={{ fontFamily: 'Poppins, sans-serif' }}
           >
-            {HEADINGS[page]}
+            {LEGAL_PAGE_HEADINGS[page]}
           </h1>
         </div>
       </div>
 
       {/* Content */}
       <main className="px-5 py-6 pb-24 max-w-2xl mx-auto space-y-8">
-        {page === LEGAL_PAGES.accountDeletion ? (
-          <>
-            <AccountDeletionContent />
-            <p className="text-sm text-slate-600">
-              Mehr dazu in der{' '}
-              <a
-                href={LEGAL_PATHS[LEGAL_PAGES.privacy]}
-                className="text-realgreen font-medium underline underline-offset-2"
-              >
-                Datenschutzerklärung
-              </a>
-              .
-            </p>
-          </>
-        ) : (
-          <LegalContent />
-        )}
+        {renderContent(page)}
       </main>
     </div>
   );

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Flag, MessageSquareText, X } from 'lucide-react';
+import { MessageSquareText, X } from 'lucide-react';
 import { ProductArtwork } from './ProductArtwork';
 import { ReportModal } from './ReportModal';
+import { HideUserConfirmModal, ReviewActionsMenu } from './ReviewActions';
 import { StarRating } from './StarRating';
 import { useShop } from '../context/useShop';
 import { useAuth } from '../context/useAuth';
 import { formatTimeAgo } from '../utils/formatters';
+import { canHideReviewAuthor } from '../utils/hiddenUsers';
 import { Avatar } from './Avatar';
 
 export const ProductDetailModal = ({
@@ -14,7 +16,7 @@ export const ProductDetailModal = ({
   onClose,
   onWriteReview,
 }) => {
-  const { getProductReviews, setCurrentProduct } = useShop();
+  const { getProductReviews, setCurrentProduct, filterHiddenReviews } = useShop();
   const { requireAuth, currentUser } = useAuth();
   const [reviewItems, setReviewItems] = useState([]);
   const [lastDoc, setLastDoc] = useState(null);
@@ -23,6 +25,7 @@ export const ProductDetailModal = ({
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [reportingReviewId, setReportingReviewId] = useState(null);
+  const [hidingReview, setHidingReview] = useState(null);
   const [hiddenReviewIds, setHiddenReviewIds] = useState([]);
   const [reportToast, setReportToast] = useState('');
 
@@ -30,6 +33,7 @@ export const ProductDetailModal = ({
     if (!isOpen) {
       setHiddenReviewIds([]);
       setReportingReviewId(null);
+      setHidingReview(null);
       setReportToast('');
     }
   }, [isOpen]);
@@ -145,6 +149,7 @@ export const ProductDetailModal = ({
   const averageRating = product?.averageRating || 0;
   const totalReviewCount = product?.reviewCount || 0;
   const metaLine = [product?.brand, product?.store].filter(Boolean).join(' • ');
+  const visibleReviewItems = filterHiddenReviews(reviewItems).filter((r) => !hiddenReviewIds.includes(r.id));
 
   if (!isOpen || !product) {
     return null;
@@ -243,15 +248,17 @@ export const ProductDetailModal = ({
               <div className="flex justify-center py-14">
                 <div className="h-9 w-9 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
               </div>
-            ) : reviewItems.filter((r) => !hiddenReviewIds.includes(r.id)).length === 0 ? (
+            ) : visibleReviewItems.length === 0 && !hasMore ? (
               <div className="rounded-squircle border border-slate-200/80 bg-white px-6 py-10 text-center shadow-sm">
                 <p className="text-sm font-medium text-slate-500">
-                  Noch hat niemand dieses Produkt probiert. Sei der Erste und sag der Community, ob es sich lohnt!
+                  {reviewItems.length > 0
+                    ? 'Hier gibt es gerade keine Bewertungen, die du sehen kannst.'
+                    : 'Noch hat niemand dieses Produkt probiert. Sei der Erste und sag der Community, ob es sich lohnt!'}
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
-                {reviewItems.filter((r) => !hiddenReviewIds.includes(r.id)).map((review) => (
+                {visibleReviewItems.map((review) => (
                   <article
                     key={review.id}
                     className="relative rounded-squircle border border-slate-100/80 bg-white p-4 shadow-[0_8px_22px_rgba(15,23,42,0.05)]"
@@ -280,16 +287,10 @@ export const ProductDetailModal = ({
                       {review.comment?.trim() || 'Kein Kommentar hinterlassen.'}
                     </p>
 
-                    {currentUser ? (
-                      <button
-                        type="button"
-                        onClick={() => setReportingReviewId(review.id)}
-                        className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-red-50 hover:text-red-500"
-                        aria-label="Bewertung melden"
-                      >
-                        <Flag size={15} strokeWidth={2} />
-                      </button>
-                    ) : null}
+                    <ReviewActionsMenu
+                      onReport={currentUser ? () => setReportingReviewId(review.id) : null}
+                      onHide={canHideReviewAuthor(review, currentUser?.uid ?? null) ? () => setHidingReview(review) : null}
+                    />
                   </article>
                 ))}
 
@@ -315,6 +316,12 @@ export const ProductDetailModal = ({
           reviewId={reportingReviewId}
           onClose={() => setReportingReviewId(null)}
           onReported={handleReported}
+        />
+
+        <HideUserConfirmModal
+          review={hidingReview}
+          onClose={() => setHidingReview(null)}
+          onHidden={(userName) => setReportToast(`„${userName}“ ist jetzt ausgeblendet.`)}
         />
 
         {reportToast ? (

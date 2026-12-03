@@ -4,6 +4,9 @@ import { X } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import { DatenschutzModal } from './DatenschutzModal';
 import { isGoogleLoginAvailable } from '../utils/platform';
+import { LEGAL_PAGES } from '../utils/legalRoutes';
+
+const legalLinkClassName = 'font-semibold text-realgreen underline underline-offset-2 hover:brightness-90';
 
 export const LoginModal = () => {
   const {
@@ -22,12 +25,18 @@ export const LoginModal = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isDatenschutzOpen, setIsDatenschutzOpen] = useState(false);
+  // null = closed, otherwise the LEGAL_PAGES page the overlay opens with.
+  const [legalPage, setLegalPage] = useState(null);
+  // Explicit consent for e-mail registration (community rules, privacy, age).
+  // Kept in memory only; nothing is stored in Firestore.
+  const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false);
+  const isRegisterBlocked = isRegistering && !hasAcceptedTerms;
 
   const resetForm = useCallback(() => {
     setName('');
     setEmail('');
     setPassword('');
+    setHasAcceptedTerms(false);
     setIsSubmitting(false);
     clearAuthError();
   }, [clearAuthError]);
@@ -53,6 +62,7 @@ export const LoginModal = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (isRegisterBlocked) return;
     setIsSubmitting(true);
 
     try {
@@ -85,6 +95,12 @@ export const LoginModal = () => {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  // A link inside the consent label must not toggle the checkbox.
+  const openLegalPage = (page) => (event) => {
+    event.preventDefault();
+    setLegalPage(page);
   };
 
   if (!isLoginModalOpen) return null;
@@ -195,13 +211,46 @@ export const LoginModal = () => {
             )}
           </div>
 
+          {isRegistering && (
+            <label
+              htmlFor="auth-accept-terms"
+              className="flex cursor-pointer items-start gap-3 rounded-squircle border border-slate-200 bg-white px-4 py-3 text-left text-xs leading-relaxed text-slate-600"
+            >
+              <input
+                id="auth-accept-terms"
+                type="checkbox"
+                checked={hasAcceptedTerms}
+                onChange={(event) => setHasAcceptedTerms(event.target.checked)}
+                className="mt-0.5 h-4 w-4 flex-shrink-0 accent-realgreen"
+                aria-describedby={isRegisterBlocked ? 'auth-accept-terms-hint' : undefined}
+              />
+              <span>
+                Ich akzeptiere die{' '}
+                <button type="button" onClick={openLegalPage(LEGAL_PAGES.communityRules)} className={legalLinkClassName}>
+                  Nutzungsregeln
+                </button>{' '}
+                und habe die{' '}
+                <button type="button" onClick={openLegalPage(LEGAL_PAGES.privacy)} className={legalLinkClassName}>
+                  Datenschutzerklärung
+                </button>{' '}
+                gelesen. Ich bin mindestens 16 Jahre alt.
+              </span>
+            </label>
+          )}
+
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || isRegisterBlocked}
             className="w-full rounded-squircle bg-realgreen px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? 'Bitte warten …' : isRegistering ? 'Registrieren' : 'Einloggen'}
           </button>
+
+          {isRegisterBlocked && (
+            <p id="auth-accept-terms-hint" className="text-center text-xs text-slate-500">
+              Setz zuerst den Haken, um dich zu registrieren.
+            </p>
+          )}
         </form>
 
         {isGoogleLoginAvailable() && (
@@ -231,13 +280,14 @@ export const LoginModal = () => {
           </>
         )}
 
+        {/* Applies to every way in, including Google sign-in, which can also create an account. */}
         <p className="mt-4 text-center text-xs leading-relaxed text-slate-500">
           Mit der Anmeldung akzeptierst du unsere{' '}
-          <button
-            type="button"
-            onClick={() => setIsDatenschutzOpen(true)}
-            className="font-semibold text-realgreen underline underline-offset-2 hover:brightness-90"
-          >
+          <button type="button" onClick={openLegalPage(LEGAL_PAGES.communityRules)} className={legalLinkClassName}>
+            Nutzungsregeln
+          </button>{' '}
+          und die{' '}
+          <button type="button" onClick={openLegalPage(LEGAL_PAGES.privacy)} className={legalLinkClassName}>
             Datenschutzerklärung
           </button>
           .
@@ -252,7 +302,11 @@ export const LoginModal = () => {
         </button>
       </div>
 
-      <DatenschutzModal isOpen={isDatenschutzOpen} onClose={() => setIsDatenschutzOpen(false)} />
+      <DatenschutzModal
+        isOpen={Boolean(legalPage)}
+        initialPage={legalPage ?? undefined}
+        onClose={() => setLegalPage(null)}
+      />
     </div>
   );
 };

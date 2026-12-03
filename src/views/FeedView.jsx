@@ -1,20 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Flag, MessageSquare, RefreshCw } from 'lucide-react';
+import { MessageSquare, RefreshCw } from 'lucide-react';
 import { Avatar } from '../components/Avatar';
 import { ProductDetailModal } from '../components/ProductDetailModal';
 import { ReportModal } from '../components/ReportModal';
+import { HideUserConfirmModal, ReviewActionsMenu } from '../components/ReviewActions';
 import { StarRating } from '../components/StarRating';
 import { StoreFilterChips } from '../components/StoreFilterChips';
 import { useShop } from '../context/useShop';
 import { useAuth } from '../context/useAuth';
 import { STORE_FILTERS, normalizeStoreName } from '../data';
 import { formatTimeAgo } from '../utils/formatters';
+import { canHideReviewAuthor } from '../utils/hiddenUsers';
 
 const FEED_LOAD_ERROR = 'Der Feed konnte nicht geladen werden. Prüfe deine Verbindung.';
 const FEED_LOAD_MORE_ERROR = 'Weitere Bewertungen konnten nicht geladen werden.';
 
 export const FeedView = ({ onTabChange }) => {
-  const { getFeedActivity } = useShop();
+  const { getFeedActivity, filterHiddenReviews } = useShop();
   const { currentUser } = useAuth();
   const [feedItems, setFeedItems] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -23,6 +25,7 @@ export const FeedView = ({ onTabChange }) => {
   const [detailProduct, setDetailProduct] = useState(null);
   const [activeStore, setActiveStore] = useState('Alle');
   const [reportingReviewId, setReportingReviewId] = useState(null);
+  const [hidingReview, setHidingReview] = useState(null);
   const [hiddenReviewIds, setHiddenReviewIds] = useState([]);
   const [reportToast, setReportToast] = useState('');
   const [loadError, setLoadError] = useState('');
@@ -121,7 +124,7 @@ export const FeedView = ({ onTabChange }) => {
     return () => window.clearTimeout(timeoutId);
   }, [reportToast]);
 
-  const visibleFeedItems = feedItems.filter((item) => !hiddenReviewIds.includes(item.id));
+  const visibleFeedItems = filterHiddenReviews(feedItems).filter((item) => !hiddenReviewIds.includes(item.id));
 
   return (
     <div className="min-h-screen bg-[#FDFDFD] pb-32">
@@ -157,10 +160,12 @@ export const FeedView = ({ onTabChange }) => {
           <div className="flex justify-center py-16">
             <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
           </div>
-        ) : visibleFeedItems.length === 0 ? (
+        ) : visibleFeedItems.length === 0 && !hasMore ? (
           <div className="rounded-squircle border border-slate-200/70 bg-white px-6 py-10 text-center shadow-sm">
             <p className="text-sm font-medium text-slate-500">
-              {activeStore === 'Alle'
+              {feedItems.length > 0
+                ? 'Hier gibt es gerade keine Bewertungen, die du sehen kannst.'
+                : activeStore === 'Alle'
                 ? 'Noch ist es ruhig hier. Schnapp dir den Scanner und mach den Anfang! 🍔'
                 : `Noch keine Reviews von ${activeStore}. Sei der Erste!`}
             </p>
@@ -215,19 +220,10 @@ export const FeedView = ({ onTabChange }) => {
                     </p>
                   </button>
 
-                  {currentUser ? (
-                    <button
-                      type="button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setReportingReviewId(review.id);
-                      }}
-                      className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-red-50 hover:text-red-500"
-                      aria-label="Bewertung melden"
-                    >
-                      <Flag size={15} strokeWidth={2} />
-                    </button>
-                  ) : null}
+                  <ReviewActionsMenu
+                    onReport={currentUser ? () => setReportingReviewId(review.id) : null}
+                    onHide={canHideReviewAuthor(review, currentUser?.uid ?? null) ? () => setHidingReview(review) : null}
+                  />
                 </div>
               ))}
             </div>
@@ -266,6 +262,12 @@ export const FeedView = ({ onTabChange }) => {
         reviewId={reportingReviewId}
         onClose={() => setReportingReviewId(null)}
         onReported={handleReported}
+      />
+
+      <HideUserConfirmModal
+        review={hidingReview}
+        onClose={() => setHidingReview(null)}
+        onHidden={(userName) => setReportToast(`„${userName}“ ist jetzt ausgeblendet.`)}
       />
 
       {reportToast ? (

@@ -1,7 +1,8 @@
 import { LEGAL_PAGES, LEGAL_PATHS } from '../utils/legalRoutes';
 
 // Shared legal texts: the in-app overlay (DatenschutzModal) and the public web
-// pages /datenschutz and /konto-loeschen (LegalPageView) render the same content.
+// pages /datenschutz, /konto-loeschen and /nutzungsregeln (LegalPageView)
+// render the same content.
 
 // Single place for the legally responsible party. Change it here only.
 const CONTACT = {
@@ -42,9 +43,9 @@ const ContactBlock = () => (
 // Without `onOpen` this is a plain link to the public page (web). Inside the
 // app the overlay passes `onOpen`, so the page opens without a reload; the
 // native app has no server route behind the path.
-const AccountDeletionLink = ({ onOpen, children }) => (
+const LegalLink = ({ page, onOpen, children }) => (
   <a
-    href={LEGAL_PATHS[LEGAL_PAGES.accountDeletion]}
+    href={LEGAL_PATHS[page]}
     onClick={onOpen ? (event) => {
       event.preventDefault();
       onOpen();
@@ -55,7 +56,7 @@ const AccountDeletionLink = ({ onOpen, children }) => (
   </a>
 );
 
-export const LegalContent = ({ onOpenAccountDeletion }) => (
+export const LegalContent = ({ onOpenAccountDeletion, onOpenCommunityRules }) => (
   <>
       <Section title="Impressum">
         <p>Angaben gemäß § 5 DDG, zugleich Verantwortlicher im Sinne der DSGVO:</p>
@@ -126,6 +127,13 @@ export const LegalContent = ({ onOpenAccountDeletion }) => (
           auftreten möchtest.
         </p>
         <p>
+          Was du veröffentlichen darfst, regeln unsere{' '}
+          <LegalLink page={LEGAL_PAGES.communityRules} onOpen={onOpenCommunityRules}>
+            Nutzungsregeln
+          </LegalLink>
+          .
+        </p>
+        <p>
           Gescannte Produkte werden ohne Bezug zu deinem Konto in der gemeinsamen
           Produktdatenbank gespeichert.
         </p>
@@ -136,12 +144,18 @@ export const LegalContent = ({ onOpenAccountDeletion }) => (
         </p>
       </Section>
 
-      <Section title="6. Meldungen">
+      <Section title="6. Meldungen und ausgeblendete Nutzer">
         <p>
           Wenn du eine Bewertung meldest, speichern wir die gemeldete Bewertung, den gewählten
           Grund, deinen optionalen Freitext, den Zeitpunkt und deine Nutzerkennung. Meldungen
           sind nicht öffentlich; wir nutzen sie ausschließlich zur Prüfung und Moderation.
           Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.
+        </p>
+        <p>
+          Wenn du einen Nutzer ausblendest, speichert die App seine Nutzerkennung und seinen
+          Anzeigenamen nur im lokalen Speicher deines Geräts. Diese Liste wird nicht an uns
+          übertragen. Du kannst Einträge im Profil unter „Ausgeblendete Nutzer“ jederzeit
+          entfernen.
         </p>
       </Section>
 
@@ -193,7 +207,10 @@ export const LegalContent = ({ onOpenAccountDeletion }) => (
         </p>
         <p>
           Wie du dein Konto löschst, auch ohne installierte App, steht unter{' '}
-          <AccountDeletionLink onOpen={onOpenAccountDeletion}>Konto löschen</AccountDeletionLink>.
+          <LegalLink page={LEGAL_PAGES.accountDeletion} onOpen={onOpenAccountDeletion}>
+            Konto löschen
+          </LegalLink>
+          .
         </p>
       </Section>
 
@@ -279,6 +296,88 @@ export const AccountDeletionContent = () => (
           Nutzerkennung.
         </li>
       </ul>
+    </Section>
+  </>
+);
+
+// Community rules (Google Play: user-generated content). Names only what the
+// app really does; button labels match ReviewActions, ReportModal and the
+// profile entry "Ausgeblendete Nutzer".
+export const CommunityRulesContent = ({ onOpenPrivacy }) => (
+  <>
+    <Section title="Worum es geht">
+      <p>
+        Diese Regeln gelten für alles, was du in RealGood veröffentlichst: Bewertungen mit Text,
+        Sternen, Preis und Markt sowie Dupe-Vorschläge. Bewertungen sind mit deinem Anzeigenamen
+        und, falls vorhanden, deinem Profilbild für alle sichtbar. Dupe-Vorschläge sind ebenfalls
+        für alle sichtbar und werden ohne Namen angezeigt.
+      </p>
+      <p>
+        Um ein Konto anzulegen und Beiträge zu veröffentlichen, musst du mindestens 16 Jahre alt
+        sein.
+      </p>
+    </Section>
+
+    <Section title="Was verboten ist">
+      <ul className="list-disc pl-5 space-y-1">
+        <li>Beleidigungen sowie Hass und Hetze gegen Menschen oder Gruppen</li>
+        <li>Drohungen</li>
+        <li>sexuelle Inhalte</li>
+        <li>Inhalte, die Gewalt verherrlichen</li>
+        <li>Spam und Werbung</li>
+        <li>Behauptungen über Produkte, von denen du weißt, dass sie falsch sind</li>
+        <li>
+          personenbezogene Daten anderer Menschen, zum Beispiel Namen, Adressen oder
+          Telefonnummern
+        </li>
+        <li>alles, was gegen geltendes Recht verstößt</li>
+      </ul>
+      <p>Deine ehrliche Meinung zu einem Produkt ist willkommen, auch wenn sie kritisch ausfällt.</p>
+    </Section>
+
+    <Section title="Bewertungen melden">
+      <p>
+        Verstößt eine Bewertung gegen diese Regeln, tippe im Feed oder in den Produktdetails bei der
+        Bewertung auf die drei Punkte und dann auf „Bewertung melden“. Wähle einen Grund und tippe
+        auf „Melden“. Zum Melden brauchst du ein Konto. Meldungen sind nicht öffentlich.
+      </p>
+    </Section>
+
+    <Section title="Nutzer ausblenden">
+      <p>
+        Du willst die Beiträge einer Person nicht mehr sehen? Tippe bei einer ihrer Bewertungen auf
+        die drei Punkte, dann auf „Nutzer ausblenden“, und bestätige mit „Ausblenden“. Ihre
+        Bewertungen und Dupe-Vorschläge zeigt dir die App dann nicht mehr an. Das gilt nur auf
+        diesem Gerät und funktioniert auch ohne Konto. Die Person erfährt davon nichts.
+      </p>
+      <p>
+        Rückgängig machen kannst du das im Profil unter „Ausgeblendete Nutzer“ mit „Wieder
+        anzeigen“.
+      </p>
+    </Section>
+
+    <Section title="Was wir bei Verstößen tun">
+      <p>
+        Gemeldete Inhalte können wir entfernen. Bei Verstößen gegen diese Regeln können wir
+        außerdem Konten sperren.
+      </p>
+    </Section>
+
+    <Section title="Kontakt">
+      <p>
+        Hinweise auf Inhalte, die gegen diese Regeln verstoßen, und Fragen dazu kannst du uns auch
+        per E-Mail schicken:{' '}
+        <a href={`mailto:${CONTACT.email}`} className={linkClassName}>
+          {CONTACT.email}
+        </a>
+      </p>
+      <p>
+        Wie wir mit deinen Daten umgehen, steht in der{' '}
+        <LegalLink page={LEGAL_PAGES.privacy} onOpen={onOpenPrivacy}>
+          Datenschutzerklärung
+        </LegalLink>
+        .
+      </p>
     </Section>
   </>
 );

@@ -1,5 +1,5 @@
 // FILE: src/context/ShopContext.jsx
-import { createContext, useCallback, useEffect, useState } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useState } from 'react';
 import { STORES, getStoreQueryValues } from '../data';
 import { auth, db } from '../firebase';
 import {
@@ -37,6 +37,16 @@ import {
   isDisplayablePrice,
   validateRealisticPrice,
 } from '../utils/pricing';
+import {
+  addHiddenUser,
+  filterDupesByHiddenUsers,
+  filterReviewsByHiddenUsers,
+  getDefaultStorage,
+  getHiddenUserIds,
+  readHiddenUsers,
+  removeHiddenUser,
+  writeHiddenUsers,
+} from '../utils/hiddenUsers';
 import { useAuth } from './useAuth';
 
 const ShopContext = createContext();
@@ -101,6 +111,29 @@ export const ShopProvider = ({ children }) => {
   const [topDupes, setTopDupes] = useState([]);
   const [recentReviews, setRecentReviews] = useState([]);
   const [isLoadingHome, setIsLoadingHome] = useState(false);
+  // Users this viewer hid ("Nutzer ausblenden"); device-local, also for guests.
+  const [hiddenUsers, setHiddenUsers] = useState(() => readHiddenUsers(getDefaultStorage()));
+
+  useEffect(() => {
+    writeHiddenUsers(getDefaultStorage(), hiddenUsers);
+  }, [hiddenUsers]);
+
+  const hiddenUserIds = useMemo(() => getHiddenUserIds(hiddenUsers), [hiddenUsers]);
+
+  const hideUser = useCallback((userId, userName) => {
+    setHiddenUsers((prev) => addHiddenUser(prev, { userId, userName }, Date.now()));
+  }, []);
+
+  const unhideUser = useCallback((userId) => {
+    setHiddenUsers((prev) => removeHiddenUser(prev, userId));
+  }, []);
+
+  // Single filter for every list of other people's reviews. Product counts and
+  // averages stay unchanged; they are stored on the product document.
+  const filterHiddenReviews = useCallback(
+    (reviews) => filterReviewsByHiddenUsers(reviews, hiddenUserIds),
+    [hiddenUserIds]
+  );
 
   // Older versions mirrored the user's reviews (personal data) into
   // localStorage and never read or cleared them. Remove that copy once.
@@ -511,8 +544,23 @@ export const ShopProvider = ({ children }) => {
     return updatedDupe;
   }, [currentUser]);
 
+  // Context state lists are handed out already filtered; raw state stays
+  // intact so unhiding a user shows the entries again without a reload.
+  const visibleTopDupes = useMemo(
+    () => filterDupesByHiddenUsers(topDupes, hiddenUserIds),
+    [topDupes, hiddenUserIds]
+  );
+  const visibleRecentReviews = useMemo(
+    () => filterReviewsByHiddenUsers(recentReviews, hiddenUserIds),
+    [recentReviews, hiddenUserIds]
+  );
+
   const value = {
     stores: STORES,
+    hiddenUsers,
+    hideUser,
+    unhideUser,
+    filterHiddenReviews,
     addReview,
     getFeedActivity,
     getProductReviews,
@@ -528,8 +576,8 @@ export const ShopProvider = ({ children }) => {
     currentProduct,
     trendingProducts,
     newestProducts,
-    topDupes,
-    recentReviews,
+    topDupes: visibleTopDupes,
+    recentReviews: visibleRecentReviews,
     isLoadingHome,
     setCurrentProduct,
     getHypeProducts,

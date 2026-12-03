@@ -1,6 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { getLegalPage, LEGAL_PAGES, LEGAL_PATHS, LEGAL_PAGE_TITLES } from '../../src/utils/legalRoutes.js';
+import {
+  getLegalPage,
+  LEGAL_PAGES,
+  LEGAL_PATHS,
+  LEGAL_PAGE_HEADINGS,
+  LEGAL_PAGE_TITLES,
+} from '../../src/utils/legalRoutes.js';
 
 describe('getLegalPage', () => {
   it('maps the public privacy path', () => {
@@ -9,6 +15,11 @@ describe('getLegalPage', () => {
 
   it('maps the public account deletion path', () => {
     assert.equal(getLegalPage('/konto-loeschen'), LEGAL_PAGES.accountDeletion);
+  });
+
+  it('maps the public community rules path', () => {
+    assert.equal(getLegalPage('/nutzungsregeln'), LEGAL_PAGES.communityRules);
+    assert.equal(getLegalPage('/Nutzungsregeln/'), LEGAL_PAGES.communityRules);
   });
 
   it('tolerates trailing slashes and upper case', () => {
@@ -24,6 +35,8 @@ describe('getLegalPage', () => {
     assert.equal(getLegalPage('/datenschutz/extra'), null);
     assert.equal(getLegalPage('/datenschutzerklaerung'), null);
     assert.equal(getLegalPage('/konto'), null);
+    assert.equal(getLegalPage('/nutzungsregeln/extra'), null);
+    assert.equal(getLegalPage('/regeln'), null);
   });
 
   it('returns null for non-string input', () => {
@@ -31,11 +44,12 @@ describe('getLegalPage', () => {
     assert.equal(getLegalPage(null), null);
   });
 
-  it('has a path and a title for every page', () => {
+  it('has a path, a title and a heading for every page', () => {
     for (const page of Object.values(LEGAL_PAGES)) {
       assert.equal(typeof LEGAL_PATHS[page], 'string');
       assert.equal(getLegalPage(LEGAL_PATHS[page]), page);
       assert.ok(LEGAL_PAGE_TITLES[page]);
+      assert.ok(LEGAL_PAGE_HEADINGS[page]);
     }
   });
 });

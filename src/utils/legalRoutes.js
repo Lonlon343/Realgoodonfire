@@ -3,16 +3,26 @@
 export const LEGAL_PAGES = {
   privacy: 'privacy',
   accountDeletion: 'accountDeletion',
+  communityRules: 'communityRules',
 };
 
 export const LEGAL_PATHS = {
   [LEGAL_PAGES.privacy]: '/datenschutz',
   [LEGAL_PAGES.accountDeletion]: '/konto-loeschen',
+  [LEGAL_PAGES.communityRules]: '/nutzungsregeln',
 };
 
 export const LEGAL_PAGE_TITLES = {
   [LEGAL_PAGES.privacy]: 'Impressum & Datenschutz – RealGood',
   [LEGAL_PAGES.accountDeletion]: 'Konto löschen – RealGood',
+  [LEGAL_PAGES.communityRules]: 'Nutzungsregeln – RealGood',
+};
+
+// Headings shared by the public page and the in-app overlay.
+export const LEGAL_PAGE_HEADINGS = {
+  [LEGAL_PAGES.privacy]: 'Impressum & Datenschutz',
+  [LEGAL_PAGES.accountDeletion]: 'Konto löschen',
+  [LEGAL_PAGES.communityRules]: 'Nutzungsregeln',
 };
 
 // Strips trailing slashes and ignores case, so "/Datenschutz/" matches too.
