@@ -43,6 +43,7 @@ Verpackung.
 | Kontakt-E-Mail | noch festzulegen (wird öffentlich angezeigt) |
 | Datenschutzerklärung | `https://<domain>/datenschutz` |
 | Kontolöschung | `https://<domain>/konto-loeschen` |
+| Nutzungsregeln | `https://<domain>/nutzungsregeln` |
 | Werbung | Nein |
 | In-App-Käufe | Nein |
 
