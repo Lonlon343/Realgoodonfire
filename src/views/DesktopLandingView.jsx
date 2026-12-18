@@ -27,7 +27,7 @@ export const DesktopLandingView = () => {
               <div className="w-28 h-28 bg-white rounded-xl shadow-lg ring-1 ring-brand-muted p-2">
                 <img
                   src="/Realgood%20AppQR.png"
-                  alt="QR-Code zur realgood App"
+                  alt="QR-Code zur RealGood App"
                   className="w-full h-full object-contain"
                 />
               </div>
@@ -58,7 +58,7 @@ export const DesktopLandingView = () => {
       </div>
 
       <footer className="w-full py-4 px-12 flex items-center justify-between text-xs text-slate-500 border-t border-brand-muted">
-        <span>© {new Date().getFullYear()} realgood</span>
+        <span>© {new Date().getFullYear()} RealGood</span>
         <div className="flex items-center gap-6">
           <button
             type="button"
