@@ -1,8 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-realgreen: #10B981;
-  --color-realorange: #F97316;
+  /* Marke: Koralle. brand = Flächen, Symbole, Verläufe (Text darauf dunkel);
+     brand-strong = Buttons mit weißer Schrift, Links und Text auf Hell (>= 4,5:1). */
+  --color-brand: #FF6F61;
+  --color-brand-strong: #C8463B;
+  --color-brand-deep: #A83229;
+  --color-brand-soft: #FFF1EF;
+  --color-brand-muted: #FFD9D4;
+  /* Grün nur noch für positive Zustände (bestätigter Dupe, positive Stimme, Erfolg).
+     positive = Flächen und Symbole, positive-strong = Text auf Hell (5,5:1). */
+  --color-positive: #10B981;
+  --color-positive-strong: #047857;
   --color-realbg: #FAFAFA;
   --radius-squircle: 1.5rem;
 }
@@ -106,7 +115,7 @@
 
   button:focus,
   button:focus-visible {
-    outline: 2px solid rgba(16, 185, 129, 0.35);
+    outline: 2px solid rgba(200, 70, 59, 0.55);
     outline-offset: 2px;
   }
 }
