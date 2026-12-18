@@ -166,7 +166,7 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
         <button
           type="button"
           onClick={() => onTabChange('scanner')}
-          className="flex items-center gap-2 text-brand-strong font-bold mb-4 hover:text-brand-deep"
+          className="flex items-center gap-2 text-brand-deep font-bold mb-4 hover:text-slate-900"
         >
           <ArrowLeft size={20} />
           Zurück

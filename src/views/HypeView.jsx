@@ -97,7 +97,7 @@ export const HypeView = () => {
     // wide:     top-right spanning 2 cols (col-span-2 row-span-1)
     // small:    bottom-right, 1 col each — fills 3×2 grid perfectly
 
-    const activeRing = 'ring-3 ring-brand ring-offset-2';
+    const activeRing = 'ring-3 ring-brand-strong ring-offset-2';
 
     return (
       <div className="grid grid-cols-3 grid-rows-2 gap-3 px-5 mb-8">

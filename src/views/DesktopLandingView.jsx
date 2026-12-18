@@ -31,7 +31,7 @@ export const DesktopLandingView = () => {
                   className="w-full h-full object-contain"
                 />
               </div>
-              <p className="text-sm text-slate-500 max-w-[140px] leading-snug">
+              <p className="text-sm text-slate-600 max-w-[140px] leading-snug">
                 Scanne den Code mit dem Handy und probiere es aus!
               </p>
             </div>
@@ -57,20 +57,20 @@ export const DesktopLandingView = () => {
 
       </div>
 
-      <footer className="w-full py-4 px-12 flex items-center justify-between text-xs text-slate-500 border-t border-brand-muted">
+      <footer className="w-full py-4 px-12 flex items-center justify-between text-xs text-slate-600 border-t border-brand-muted">
         <span>© {new Date().getFullYear()} RealGood</span>
         <div className="flex items-center gap-6">
           <button
             type="button"
             onClick={() => setLegalOpen(true)}
-            className="hover:text-brand-strong transition"
+            className="hover:text-brand-deep transition"
           >
             Impressum
           </button>
           <button
             type="button"
             onClick={() => setLegalOpen(true)}
-            className="hover:text-brand-strong transition"
+            className="hover:text-brand-deep transition"
           >
             Datenschutz
           </button>
