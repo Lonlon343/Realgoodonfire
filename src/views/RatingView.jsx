@@ -162,11 +162,11 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
   return (
     <div className="pb-24">
       {/* Header */}
-      <div className="bg-gradient-to-b from-emerald-50 to-white px-4 py-6 border-b">
+      <div className="bg-gradient-to-b from-brand-soft to-white px-4 py-6 border-b">
         <button
           type="button"
           onClick={() => onTabChange('scanner')}
-          className="flex items-center gap-2 text-emerald-600 font-bold mb-4 hover:text-emerald-700"
+          className="flex items-center gap-2 text-brand-strong font-bold mb-4 hover:text-brand-deep"
         >
           <ArrowLeft size={20} />
           Zurück
@@ -197,7 +197,7 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
         <button
           type="button"
           onClick={() => requireAuth(() => setIsDupeModalOpen(true))}
-          className="mt-5 inline-flex items-center gap-2 rounded-squircle border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-realgreen transition-all hover:border-emerald-300 hover:bg-emerald-100/80"
+          className="mt-5 inline-flex items-center gap-2 rounded-squircle border border-brand-muted bg-brand-soft px-4 py-2.5 text-sm font-semibold text-brand-deep transition-all hover:border-brand/50 hover:bg-brand-muted/60"
         >
           <Binoculars size={16} strokeWidth={1.8} />
           Dupe vorschlagen
@@ -210,7 +210,7 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
         {success && (
           <div className="bg-green-50 border border-green-200 rounded-xl p-4" role="status">
             <p className="text-green-700 font-bold">✅ Bewertung gespeichert!</p>
-            <p className="text-sm text-green-600 mt-1">Weiterleitung zur Startseite …</p>
+            <p className="text-sm text-green-700 mt-1">Weiterleitung zur Startseite …</p>
           </div>
         )}
 
@@ -234,7 +234,7 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
                   size={40}
                   className={`${
                     star <= (hoveredRating || rating)
-                      ? 'fill-yellow-400 text-yellow-400'
+                      ? 'fill-brand text-brand-strong'
                       : 'text-slate-300'
                   } transition-colors`}
                 />
@@ -263,7 +263,7 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
               value={price}
               onChange={handlePriceChange}
               placeholder="z.B. 2,99"
-              className="flex-1 px-4 py-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
+              className="flex-1 px-4 py-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand-muted"
             />
           </div>
           {priceError && (
@@ -278,7 +278,7 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
             id="rating-store"
             value={store}
             onChange={(e) => setStore(e.target.value)}
-            className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
+            className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand-muted"
           >
             <option value="">Bitte wählen</option>
             {stores.map((s) => (
@@ -299,7 +299,7 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
             placeholder="z. B. Super lecker, aber zu teuer"
             maxLength="500"
             rows="4"
-            className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
+            className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand-muted"
           />
           <p className="text-xs text-slate-500 mt-2">{comment.length}/500</p>
         </div>
@@ -316,7 +316,7 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
           type="button"
           disabled={isSubmitting || success || rating === 0}
           onClick={() => requireAuth(() => handleSubmit())}
-          className="w-full px-6 py-4 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+          className="w-full px-6 py-4 bg-brand-strong text-white rounded-xl font-bold hover:bg-brand-deep disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
         >
           <Send size={20} />
           {isSubmitting ? 'Speichere …' : 'Bewertung posten'}

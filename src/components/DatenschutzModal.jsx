@@ -62,7 +62,7 @@ export const DatenschutzModal = ({ isOpen, onClose, initialPage = LEGAL_PAGES.pr
         <button
           type="button"
           onClick={handleBack}
-          className="flex items-center gap-2 text-realgreen font-semibold text-sm"
+          className="flex items-center gap-2 text-brand-strong font-semibold text-sm"
         >
           <ArrowLeft size={18} />
           Zurück

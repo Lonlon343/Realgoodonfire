@@ -13,7 +13,7 @@ const renderContent = (page) => {
             Mehr dazu in der{' '}
             <a
               href={LEGAL_PATHS[LEGAL_PAGES.privacy]}
-              className="text-realgreen font-medium underline underline-offset-2"
+              className="text-brand-strong font-medium underline underline-offset-2"
             >
               Datenschutzerklärung
             </a>
@@ -41,7 +41,7 @@ export const LegalPageView = ({ page }) => {
       {/* Header */}
       <div className="sticky top-0 z-10 bg-realbg/90 backdrop-blur-md border-b border-slate-200/60 px-5 py-4">
         <div className="max-w-2xl mx-auto">
-          <a href="/" className="inline-flex items-center gap-2 text-realgreen font-semibold text-sm">
+          <a href="/" className="inline-flex items-center gap-2 text-brand-strong font-semibold text-sm">
             <ArrowLeft size={18} />
             Zur Startseite
           </a>

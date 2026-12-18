@@ -131,7 +131,7 @@ export const FeedView = ({ onTabChange }) => {
       <div className="sticky top-0 z-20 border-b border-slate-200/70 bg-[#FDFDFD]/85 backdrop-blur-md">
         <div className="px-5 py-4">
           <h1 className="text-2xl font-bold text-slate-900" style={{ fontFamily: 'Poppins, sans-serif' }}>
-            Community Feed <MessageSquare size={20} className="inline-block align-middle ml-1 text-realgreen" strokeWidth={1.8} />
+            Community Feed <MessageSquare size={20} className="inline-block align-middle ml-1 text-brand-strong" strokeWidth={1.8} />
           </h1>
 
           <StoreFilterChips
@@ -150,7 +150,7 @@ export const FeedView = ({ onTabChange }) => {
             <button
               type="button"
               onClick={() => loadFeed(activeStore)}
-              className="mt-4 inline-flex items-center gap-2 rounded-squircle border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-realgreen transition-all hover:border-emerald-300 hover:bg-emerald-100/80"
+              className="mt-4 inline-flex items-center gap-2 rounded-squircle border border-brand-muted bg-brand-soft px-4 py-2.5 text-sm font-semibold text-brand-deep transition-all hover:border-brand hover:bg-brand-muted/60"
             >
               <RefreshCw size={15} strokeWidth={2} />
               Nochmal versuchen
@@ -158,7 +158,7 @@ export const FeedView = ({ onTabChange }) => {
           </div>
         ) : isLoading && feedItems.length === 0 ? (
           <div className="flex justify-center py-16">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-strong border-t-transparent" />
           </div>
         ) : visibleFeedItems.length === 0 && !hasMore ? (
           <div className="rounded-squircle border border-slate-200/70 bg-white px-6 py-10 text-center shadow-sm">
@@ -237,7 +237,7 @@ export const FeedView = ({ onTabChange }) => {
                   type="button"
                   onClick={handleLoadMore}
                   disabled={isLoading}
-                  className="text-sm font-semibold text-realgreen transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="text-sm font-semibold text-brand-strong transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isLoading ? 'Lädt …' : loadMoreError ? 'Nochmal versuchen' : 'Weitere laden'}
                 </button>

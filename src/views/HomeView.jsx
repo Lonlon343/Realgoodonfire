@@ -117,7 +117,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
         [
           {
             transform: `translateY(${deltaY}px) scale(0.985)`,
-            boxShadow: '0 22px 40px rgba(16, 185, 129, 0.12)',
+            boxShadow: '0 22px 40px rgba(255, 111, 97, 0.12)',
           },
           {
             transform: 'translateY(0) scale(1)',
@@ -150,11 +150,11 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
 
   const getVoteButtonClasses = (type, isActive, isBusy) => {
     const activeClasses = type === 'up'
-      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-      : 'border-[#F1C7B8] bg-[#FDE7DE] text-[#B45309]';
+      ? 'border-emerald-200 bg-emerald-50 text-positive-strong'
+      : 'border-slate-300 bg-slate-100 text-slate-700';
     const idleClasses = type === 'up'
-      ? 'border-transparent text-slate-500 hover:border-emerald-100 hover:bg-emerald-50/80 hover:text-emerald-700'
-      : 'border-transparent text-slate-500 hover:border-[#F1C7B8] hover:bg-[#FDE7DE]/80 hover:text-[#B45309]';
+      ? 'border-transparent text-slate-500 hover:border-emerald-100 hover:bg-emerald-50/80 hover:text-positive-strong'
+      : 'border-transparent text-slate-500 hover:border-slate-300 hover:bg-slate-100/80 hover:text-slate-700';
 
     return [
       'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors',
@@ -368,7 +368,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center gap-3">
             <img src="/icons/logo-160.png" alt="" aria-hidden="true" width="80" height="80" className="h-20 w-20" />
-            <h1 className="text-3xl font-black text-realgreen tracking-tight italic" style={{ fontFamily: 'Poppins, sans-serif' }}>
+            <h1 className="text-3xl font-black text-brand-strong tracking-tight italic" style={{ fontFamily: 'Poppins, sans-serif' }}>
               RealGood
             </h1>
           </div>
@@ -378,7 +378,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
             <button
               type="button"
               onClick={handleHeaderAuthClick}
-              className="rounded-squircle border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold text-realgreen shadow-sm transition-all hover:border-emerald-300 hover:shadow-md"
+              className="rounded-squircle border border-brand-muted bg-white px-4 py-2 text-sm font-semibold text-brand-strong shadow-sm transition-all hover:border-brand hover:shadow-md"
             >
               Login
             </button>
@@ -386,7 +386,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
             <button
               type="button"
               onClick={handleHeaderAuthClick}
-              className="w-11 h-11 overflow-hidden squircle border border-emerald-200 bg-white shadow-sm transition-all hover:border-emerald-300 hover:shadow-md"
+              className="w-11 h-11 overflow-hidden squircle border border-brand-muted bg-white shadow-sm transition-all hover:border-brand hover:shadow-md"
               aria-label="Profil und Abmelden"
             >
               <Avatar
@@ -399,7 +399,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
         </div>
 
         <h2 className="text-2xl font-bold text-slate-900 leading-tight mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
-          Moin, {greetingName}! <Hamburger size={26} className="inline-block align-middle animate-pulse-gentle text-realorange" strokeWidth={1.8} />
+          Moin, {greetingName}! <Hamburger size={26} className="inline-block align-middle animate-pulse-gentle text-brand" strokeWidth={1.8} />
         </h2>
         <p className="text-slate-500 text-sm mb-6 font-medium">
           Entdecke die besten Snacks in deiner Stadt.
@@ -415,7 +415,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Produkt suchen …"
               aria-label="Produkt suchen"
-              className="w-full rounded-2xl border border-slate-200 bg-white py-3 pl-10 pr-10 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-100 transition-all"
+              className="w-full rounded-2xl border border-slate-200 bg-white py-3 pl-10 pr-10 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-brand-strong focus:outline-none focus:ring-2 focus:ring-brand-muted transition-all"
             />
             {searchQuery && (
               <button
@@ -433,7 +433,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
             <div className="absolute inset-x-0 top-full z-30 mt-1.5 rounded-2xl border border-slate-200 bg-white shadow-lg overflow-hidden max-h-80 overflow-y-auto">
               {isSearching ? (
                 <div className="flex items-center justify-center py-6">
-                  <div className="animate-spin rounded-full h-5 w-5 border-2 border-emerald-500 border-t-transparent" />
+                  <div className="animate-spin rounded-full h-5 w-5 border-2 border-brand-strong border-t-transparent" />
                 </div>
               ) : searchResults.length === 0 ? (
                 <div className="px-4 py-6 text-center text-sm text-slate-400">
@@ -464,8 +464,8 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
                       <p className="truncate text-xs text-slate-400">{[product.brand, product.category].filter(Boolean).join(' · ')}</p>
                     </div>
                     {product.averageRating > 0 && (
-                      <div className="flex items-center gap-1 text-xs font-semibold text-emerald-600">
-                        <Star size={12} className="fill-emerald-500 text-emerald-500" />
+                      <div className="flex items-center gap-1 text-xs font-semibold text-brand-strong">
+                        <Star size={12} className="fill-brand text-brand-strong" />
                         {product.averageRating.toFixed(1)}
                       </div>
                     )}
@@ -498,7 +498,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
           </button>
         ) : (
           <button type="button" onClick={() => onTabChange('profile')} className="w-full squircle bg-white border-2 border-slate-200 shadow-sm py-3.5 mb-8 flex justify-center items-center gap-3 transition-all hover:shadow-md hover:border-slate-300 active:scale-95">
-            <User size={18} className="text-realgreen" />
+            <User size={18} className="text-brand-strong" />
             <span className="font-semibold tracking-wide text-slate-800 text-sm">Zu deinem Profil</span>
           </button>
         )}
@@ -508,12 +508,12 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
       <div className="px-5 mt-10 mb-10 animate-slide-up-delay-1">
         <div className="flex justify-between items-end mb-4">
           <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
-            Hype Radar <Flame size={20} className="text-orange-500 fill-orange-500" />
+            Hype Radar <Flame size={20} className="text-brand fill-brand" />
           </h3>
           <button
             type="button"
             onClick={() => onTabChange('hype')}
-            className="text-emerald-600 text-[13px] font-semibold hover:text-emerald-700 transition-colors hover:underline"
+            className="text-brand-strong text-[13px] font-semibold hover:text-brand-deep transition-colors hover:underline"
           >
             Alle ansehen
           </button>
@@ -522,7 +522,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
         <div className="flex overflow-x-auto gap-4 pb-4 scrollbar-hide -mx-5 px-5">
           {isLoadingHome ? (
             <div className="w-full flex justify-center py-10">
-              <div className="animate-spin rounded-full h-8 w-8 border-2 border-emerald-500 border-t-transparent"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-2 border-brand-strong border-t-transparent"></div>
             </div>
           ) : trendingProducts.length === 0 ? (
             <p className="text-slate-500 text-sm w-full text-center py-10">Noch keine Trends vorhanden.</p>
@@ -532,7 +532,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
                 key={product.id}
                 type="button"
                 onClick={() => openProductDetail(product)}
-                className="relative w-64 h-80 flex-shrink-0 squircle overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.08)] group transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_15px_40px_rgba(16,185,129,0.15)] shimmer-bg bg-stone-100 text-left"
+                className="relative w-64 h-80 flex-shrink-0 squircle overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.08)] group transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_15px_40px_rgba(255,111,97,0.15)] shimmer-bg bg-stone-100 text-left"
               >
                 <div className="absolute inset-0 flex items-center justify-center p-5 pb-24">
                   <ProductArtwork
@@ -549,14 +549,14 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
 
                 <div className="absolute inset-x-0 bottom-0 p-5 flex flex-col justify-end">
-                  <div className="bg-emerald-500/80 backdrop-blur-md text-white/95 text-[10px] font-bold px-3 py-1 rounded-full self-start mb-2.5 uppercase tracking-widest border border-emerald-400/50">
+                  <div className="bg-brand-strong backdrop-blur-md text-white text-[10px] font-bold px-3 py-1 rounded-full self-start mb-2.5 uppercase tracking-widest border border-brand/50">
                     AKTUELL IM TREND
                   </div>
                   <h4 className="text-white text-[22px] font-bold leading-tight mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
                     {product.name}
                   </h4>
-                  <div className="flex items-center text-orange-400 text-xs font-semibold">
-                    <Flame size={14} className="fill-orange-400 mr-1.5" />
+                  <div className="flex items-center text-brand text-xs font-semibold">
+                    <Flame size={14} className="fill-brand mr-1.5" />
                     {product.reviewCount || 1} Hypes
                   </div>
                 </div>
@@ -569,7 +569,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
       {/* Neu im Regal Section */}
       <div className="px-5 mb-10 animate-slide-up-delay-2">
         <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2 mb-4" style={{ fontFamily: 'Poppins, sans-serif' }}>
-          Neu im Regal <span className="bg-emerald-100 text-emerald-800 text-[10px] uppercase font-bold px-1.5 py-0.5 rounded ml-1 tracking-wider animate-pulse">🆕</span>
+          Neu im Regal <span className="bg-brand-soft text-brand-deep text-[10px] uppercase font-bold px-1.5 py-0.5 rounded ml-1 tracking-wider animate-pulse">🆕</span>
         </h3>
 
         {isLoadingHome ? renderNewestSkeletons() : newestProducts.length > 0 ? (
@@ -596,7 +596,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
                 <div className="p-3.5">
                   <h4 className="font-semibold text-slate-900 text-sm mb-1.5 line-clamp-2 min-h-[2.5rem]">{product.name}</h4>
                   <div className="flex justify-between items-center gap-2">
-                    <span className="truncate text-[10px] font-bold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-sm uppercase">
+                    <span className="truncate text-[10px] font-bold text-brand-deep bg-brand-soft px-2 py-0.5 rounded-sm uppercase">
                       {product.brand || product.category || 'RealGood'}
                     </span>
                     <span className="text-[10px] text-slate-400 font-medium whitespace-nowrap">
@@ -657,8 +657,8 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
                   </div>
 
                   <div className="flex flex-col items-center justify-center absolute left-1/2 transform -translate-x-1/2 top-4">
-                    <ArrowRightLeft size={18} className="text-emerald-500 mb-1" strokeWidth={2.5} />
-                    <span className="bg-emerald-100/80 text-emerald-700 text-[8px] font-black uppercase px-2.5 py-0.5 rounded-full tracking-widest">
+                    <ArrowRightLeft size={18} className="text-positive mb-1" strokeWidth={2.5} />
+                    <span className="bg-emerald-100/80 text-positive-strong text-[8px] font-black uppercase px-2.5 py-0.5 rounded-full tracking-widest">
                       MATCH
                     </span>
                   </div>
@@ -681,10 +681,10 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
                           imageClassName="h-full w-full object-contain rounded-[14px]"
                         />
                       </div>
-                      <span className="text-[9px] text-emerald-600 uppercase tracking-widest font-bold mb-1">BESTER DUPE</span>
+                      <span className="text-[9px] text-positive-strong uppercase tracking-widest font-bold mb-1">BESTER DUPE</span>
                       <span className="text-[13px] font-bold text-slate-800 text-center line-clamp-2">{item.dupeName}</span>
                     </button>
-                    <span className="mt-0.5">{renderPrice(item.dupePrice, 'text-emerald-600')}</span>
+                    <span className="mt-0.5">{renderPrice(item.dupePrice, 'text-positive-strong')}</span>
                   </div>
                 </div>
 
@@ -699,8 +699,8 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="flex flex-col items-end animate-pop-in">
-                      <span className="text-emerald-600 font-bold text-[15px] leading-tight">{Math.round(item.matchScore || 0)}%</span>
-                      <span className="text-[10px] text-emerald-700 font-semibold tracking-wide">identisch</span>
+                      <span className="text-positive-strong font-bold text-[15px] leading-tight">{Math.round(item.matchScore || 0)}%</span>
+                      <span className="text-[10px] text-positive-strong font-semibold tracking-wide">identisch</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
@@ -756,10 +756,10 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
                 key={review.id}
                 type="button"
                 onClick={() => openProductDetail(buildReviewProduct(review))}
-                className="w-full squircle bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-slate-100 flex gap-4 text-left transition-all hover:border-emerald-100 group animate-pop-in"
+                className="w-full squircle bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-slate-100 flex gap-4 text-left transition-all hover:border-brand-muted group animate-pop-in"
                 style={{ animationDelay: `${index * 80}ms` }}
               >
-                <div className="w-12 h-12 rounded-full p-[2px] border-[2.5px] border-emerald-50/0 group-hover:border-emerald-500/30 transition-colors flex-shrink-0 shimmer-bg shrink-0">
+                <div className="w-12 h-12 rounded-full p-[2px] border-[2.5px] border-brand-soft/0 group-hover:border-brand/30 transition-colors flex-shrink-0 shimmer-bg shrink-0">
                   <Avatar
                     name={review.userName}
                     src={review.userAvatar}

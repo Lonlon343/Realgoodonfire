@@ -6,7 +6,7 @@ import { DatenschutzModal } from './DatenschutzModal';
 import { isGoogleLoginAvailable } from '../utils/platform';
 import { LEGAL_PAGES } from '../utils/legalRoutes';
 
-const legalLinkClassName = 'font-semibold text-realgreen underline underline-offset-2 hover:brightness-90';
+const legalLinkClassName = 'font-semibold text-brand-strong underline underline-offset-2 hover:brightness-90';
 
 export const LoginModal = () => {
   const {
@@ -165,7 +165,7 @@ export const LoginModal = () => {
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 placeholder="Wie sollen wir dich nennen?"
-                className="w-full rounded-squircle border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-realgreen focus:outline-none focus:ring-4 focus:ring-realgreen/10"
+                className="w-full rounded-squircle border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-strong focus:outline-none focus:ring-4 focus:ring-brand/10"
                 autoComplete="name"
               />
             </div>
@@ -181,7 +181,7 @@ export const LoginModal = () => {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="name@beispiel.de"
-              className="w-full rounded-squircle border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-realgreen focus:outline-none focus:ring-4 focus:ring-realgreen/10"
+              className="w-full rounded-squircle border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-strong focus:outline-none focus:ring-4 focus:ring-brand/10"
               autoComplete="email"
             />
           </div>
@@ -196,7 +196,7 @@ export const LoginModal = () => {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="Mindestens 6 Zeichen"
-              className="w-full rounded-squircle border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-realgreen focus:outline-none focus:ring-4 focus:ring-realgreen/10"
+              className="w-full rounded-squircle border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-strong focus:outline-none focus:ring-4 focus:ring-brand/10"
               autoComplete={isRegistering ? 'new-password' : 'current-password'}
             />
             {!isRegistering && (
@@ -204,7 +204,7 @@ export const LoginModal = () => {
                 type="button"
                 onClick={handlePasswordReset}
                 disabled={isSubmitting}
-                className="mt-2 text-xs font-semibold text-realgreen underline underline-offset-2 hover:brightness-90 disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-2 text-xs font-semibold text-brand-strong underline underline-offset-2 hover:brightness-90 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Passwort vergessen?
               </button>
@@ -221,7 +221,7 @@ export const LoginModal = () => {
                 type="checkbox"
                 checked={hasAcceptedTerms}
                 onChange={(event) => setHasAcceptedTerms(event.target.checked)}
-                className="mt-0.5 h-4 w-4 flex-shrink-0 accent-realgreen"
+                className="mt-0.5 h-4 w-4 flex-shrink-0 accent-brand-strong"
                 aria-describedby={isRegisterBlocked ? 'auth-accept-terms-hint' : undefined}
               />
               <span>
@@ -241,7 +241,7 @@ export const LoginModal = () => {
           <button
             type="submit"
             disabled={isSubmitting || isRegisterBlocked}
-            className="w-full rounded-squircle bg-realgreen px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-squircle bg-brand-strong px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand/20 transition-all hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? 'Bitte warten …' : isRegistering ? 'Registrieren' : 'Einloggen'}
           </button>

@@ -8,13 +8,13 @@ import { Star } from 'lucide-react';
  *   size        — icon size in px (default 15)
  *   strokeWidth — icon stroke width (default 1.7)
  *   activeClass — Tailwind classes applied to filled stars
- *                 (default 'fill-emerald-500 text-emerald-500')
+ *                 (default 'fill-brand text-brand-strong')
  */
 export const StarRating = ({
   rating,
   size = 15,
   strokeWidth = 1.7,
-  activeClass = 'fill-emerald-500 text-emerald-500',
+  activeClass = 'fill-brand text-brand-strong',
 }) => {
   const filled = Math.min(5, Math.max(0, Math.round(rating || 0)));
 

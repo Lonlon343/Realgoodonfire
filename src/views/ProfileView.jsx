@@ -57,7 +57,7 @@ const HiddenUsersSection = () => {
                   <button
                     type="button"
                     onClick={() => unhideUser(user.userId)}
-                    className="flex-shrink-0 rounded-squircle border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-realgreen transition-all hover:border-emerald-300 hover:bg-emerald-100/80"
+                    className="flex-shrink-0 rounded-squircle border border-brand-muted bg-brand-soft px-3 py-2 text-xs font-semibold text-brand-deep transition-all hover:border-brand/50 hover:bg-brand-muted/60"
                   >
                     Wieder anzeigen
                   </button>
@@ -154,7 +154,7 @@ export const ProfileView = () => {
   if (authLoading) {
     return (
       <div className="min-h-screen bg-realbg px-5 py-10 pb-32 flex items-center justify-center" role="status" aria-label="Profil wird geladen">
-        <Loader2 size={32} className="animate-spin text-realgreen" />
+        <Loader2 size={32} className="animate-spin text-brand-strong" />
       </div>
     );
   }
@@ -164,7 +164,7 @@ export const ProfileView = () => {
       <div className="min-h-screen bg-realbg px-5 py-10 pb-32 flex items-center justify-center">
         <div className="w-full max-w-sm rounded-squircle bg-white p-8 text-center shadow-xl border border-slate-100">
           <span className="text-5xl block mb-4">🍔</span>
-          <h1 className="text-2xl font-black text-realgreen tracking-tight mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
+          <h1 className="text-2xl font-black text-brand-strong tracking-tight mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
             RealGood
           </h1>
           <p className="text-slate-700 font-semibold mb-2">Logge dich ein, um dein Foodie-Profil zu sehen</p>
@@ -175,7 +175,7 @@ export const ProfileView = () => {
               clearAuthError();
               setIsLoginModalOpen(true);
             }}
-            className="w-full rounded-squircle bg-realgreen px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition-transform hover:scale-[1.01]"
+            className="w-full rounded-squircle bg-brand-strong px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand/20 transition-transform hover:scale-[1.01]"
           >
             Einloggen oder registrieren
           </button>
@@ -195,7 +195,7 @@ export const ProfileView = () => {
 
         {/* Avatar + Name */}
         <div className="text-center mb-8 animate-slide-up">
-          <div className="mx-auto mb-4 h-28 w-28 overflow-hidden rounded-squircle border border-emerald-100 bg-white p-1 shadow-xl shadow-emerald-100/30">
+          <div className="mx-auto mb-4 h-28 w-28 overflow-hidden rounded-squircle border border-brand-muted bg-white p-1 shadow-xl shadow-brand-muted/30">
             <Avatar
               name={currentUser.displayName}
               src={currentUser.photoURL}
@@ -203,7 +203,7 @@ export const ProfileView = () => {
               textClassName="text-3xl"
             />
           </div>
-          <h1 className="text-3xl font-black text-realgreen tracking-tight" style={{ fontFamily: 'Poppins, sans-serif' }}>
+          <h1 className="text-3xl font-black text-brand-strong tracking-tight" style={{ fontFamily: 'Poppins, sans-serif' }}>
             {currentUser.displayName?.trim() || 'Foodie'}
           </h1>
           <p className="mt-2 text-sm font-medium text-slate-400">Foodie-Mitglied</p>
@@ -212,7 +212,7 @@ export const ProfileView = () => {
         {/* Stats grid */}
         {isLoading ? (
           <div className="flex justify-center py-10 mb-8">
-            <Loader2 size={28} className="animate-spin text-realgreen" />
+            <Loader2 size={28} className="animate-spin text-brand-strong" />
           </div>
         ) : loadError ? (
           <div className="mb-8 rounded-squircle border border-red-100 bg-white px-5 py-8 text-center shadow-sm" role="alert">
@@ -220,7 +220,7 @@ export const ProfileView = () => {
             <button
               type="button"
               onClick={() => setReloadKey((key) => key + 1)}
-              className="mt-4 inline-flex items-center gap-2 rounded-squircle border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-realgreen transition-all hover:border-emerald-300 hover:bg-emerald-100/80"
+              className="mt-4 inline-flex items-center gap-2 rounded-squircle border border-brand-muted bg-brand-soft px-4 py-2.5 text-sm font-semibold text-brand-deep transition-all hover:border-brand/50 hover:bg-brand-muted/60"
             >
               <RefreshCw size={15} strokeWidth={2} />
               Nochmal versuchen
@@ -232,7 +232,7 @@ export const ProfileView = () => {
             <div className="row-span-2 rounded-squircle bg-white p-5 shadow-sm border border-slate-100 flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-slate-500">Meine Bewertungen</span>
-                <Star size={18} className="text-realorange" />
+                <Star size={18} className="text-brand" />
               </div>
               <div>
                 <p className="text-4xl font-black text-slate-900 tracking-tight">{reviewCount}</p>
@@ -248,7 +248,7 @@ export const ProfileView = () => {
             <div className="row-span-2 rounded-squircle bg-white p-5 shadow-sm border border-slate-100 flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-slate-500">Hypes</span>
-                <Flame size={18} className="text-realorange" />
+                <Flame size={18} className="text-brand" />
               </div>
               <div>
                 <p className="text-4xl font-black text-slate-900 tracking-tight">{hypeCount}</p>
@@ -292,7 +292,7 @@ export const ProfileView = () => {
                     <p className="mt-1 text-xs text-slate-400">{review.store || '—'}</p>
                   </div>
                   <div className="flex-shrink-0">
-                    <StarRating rating={review.rating} size={14} strokeWidth={1.8} activeClass="fill-realorange text-realorange" />
+                    <StarRating rating={review.rating} size={14} strokeWidth={1.8} activeClass="fill-brand text-brand-strong" />
                   </div>
                 </button>
               ))}

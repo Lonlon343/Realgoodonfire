@@ -22,12 +22,12 @@ export const Navbar = ({ activeTab, onTabChange }) => {
         onClick={() => onTabChange(tab.id)}
         className={`flex flex-col items-center justify-center py-2 px-4 rounded-xl transition-all duration-300 ${
           isActive
-            ? 'text-emerald-600 bg-emerald-50/50 scale-105'
-            : 'text-slate-400 hover:text-emerald-500 hover:bg-emerald-50/30'
+            ? 'text-brand-strong bg-brand-soft/50 scale-105'
+            : 'text-slate-400 hover:text-brand-strong hover:bg-brand-soft/30'
         }`}
       >
         <Icon size={22} strokeWidth={isActive ? 2.5 : 2} className="mb-1" />
-        <span className={`text-[10px] font-medium tracking-wide ${isActive ? 'text-emerald-600 font-semibold' : 'text-slate-500'}`}>
+        <span className={`text-[10px] font-medium tracking-wide ${isActive ? 'text-brand-strong font-semibold' : 'text-slate-500'}`}>
           {tab.label}
         </span>
       </button>
@@ -44,8 +44,8 @@ export const Navbar = ({ activeTab, onTabChange }) => {
             aria-label="Produkt scannen"
             aria-current={activeTab === 'scanner' ? 'page' : undefined}
             onClick={() => onTabChange('scanner')}
-            className={`flex items-center justify-center w-14 h-14 bg-emerald-600 text-white shadow-[0_8px_20px_rgba(5,150,105,0.3)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_25px_rgba(5,150,105,0.4)] hover:bg-emerald-500 hover:scale-105 animate-pulse-gentle squircle ${
-              activeTab === 'scanner' ? 'ring-4 ring-emerald-100 scale-105' : ''
+            className={`flex items-center justify-center w-14 h-14 bg-brand-strong text-white shadow-[0_8px_20px_rgba(200,70,59,0.3)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_25px_rgba(200,70,59,0.4)] hover:bg-brand-deep hover:scale-105 animate-pulse-gentle squircle ${
+              activeTab === 'scanner' ? 'ring-4 ring-brand-muted scale-105' : ''
             }`}
           >
             <ScanBarcode size={26} strokeWidth={2} />

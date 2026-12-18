@@ -43,7 +43,7 @@ export const DupeSuccessModal = ({
             aria-label="Initialer Match-Score"
           >
             <div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-orange-400 transition-all duration-700 ease-out"
+              className="h-full rounded-full bg-gradient-to-r from-positive to-emerald-400 transition-all duration-700 ease-out"
               style={{ width: `${displayScore}%` }}
             />
           </div>
@@ -61,7 +61,7 @@ export const DupeSuccessModal = ({
         <button
           type="button"
           onClick={onGoHome}
-          className="w-full rounded-squircle bg-realgreen px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition-all hover:brightness-105"
+          className="w-full rounded-squircle bg-brand-strong px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand/20 transition-all hover:bg-brand-deep"
         >
           Zur Startseite
         </button>

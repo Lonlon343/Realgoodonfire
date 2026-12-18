@@ -12,7 +12,7 @@ const CONTACT = {
   email: 'leonhartling96@googlemail.com',
 };
 
-const linkClassName = 'text-realgreen font-medium underline underline-offset-2';
+const linkClassName = 'text-brand-strong font-medium underline underline-offset-2';
 
 export const Section = ({ title, children }) => (
   <section>
