@@ -12,6 +12,7 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { auth, db, googleProvider } from '../firebase';
+import { isGoogleLoginAvailable } from '../utils/platform';
 import { deleteReviewsOfUser } from '../services/firestoreWrites';
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -128,6 +129,11 @@ export const AuthProvider = ({ children }) => {
   const loginWithGoogle = useCallback(async () => {
     setAuthError(null);
     setAuthNotice(null);
+
+    if (!isGoogleLoginAvailable()) {
+      setAuthError('Die Anmeldung mit Google gibt es in der App noch nicht. Bitte nutze E-Mail und Passwort.');
+      return false;
+    }
 
     try {
       await signInWithPopup(auth, googleProvider);

@@ -66,7 +66,7 @@ export const ConfirmModal = ({
               'flex-[1.2] rounded-squircle px-4 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:brightness-105',
               danger
                 ? 'bg-red-500 shadow-red-200'
-                : 'bg-realgreen shadow-emerald-200',
+                : 'bg-brand-strong shadow-brand-muted',
             ].join(' ')}
           >
             {confirmLabel}

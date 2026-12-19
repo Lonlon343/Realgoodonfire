@@ -125,22 +125,22 @@ export const ScannerView = ({ onTabChange }) => {
     <div className="h-full flex flex-col bg-slate-50 text-slate-900 pb-24">
       {/* Header */}
       <div className="px-4 py-6 border-b border-slate-200">
-        <h2 className="text-2xl font-bold text-center text-emerald-600 flex items-center justify-center gap-2"><ScanBarcode size={26} strokeWidth={2} /> Barcode Scanner</h2>
+        <h2 className="text-2xl font-bold text-center text-brand-strong flex items-center justify-center gap-2"><ScanBarcode size={26} strokeWidth={2} /> Barcode Scanner</h2>
         <p className="text-center text-slate-500 text-sm mt-2">Halte einen Barcode vor die Kamera</p>
       </div>
 
       {/* Scanner View */}
       <div className="flex-1 flex flex-col items-center justify-center px-4 py-6">
-        <div className="relative rounded-2xl overflow-hidden border-4 border-emerald-500/50 shadow-2xl w-full max-w-sm aspect-square bg-black">
+        <div className="relative rounded-2xl overflow-hidden border-4 border-brand/50 shadow-2xl w-full max-w-sm aspect-square bg-black">
           {isLoading && (
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/70">
-              <div className="animate-spin rounded-full h-16 w-16 border-4 border-emerald-500 border-t-transparent"></div>
+              <div className="animate-spin rounded-full h-16 w-16 border-4 border-brand border-t-transparent"></div>
             </div>
           )}
 
           {cameraError && !isLoading && (
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-black/80 px-6 text-center" role="alert">
-              <CameraOff size={36} strokeWidth={1.8} className="text-emerald-400" />
+              <CameraOff size={36} strokeWidth={1.8} className="text-brand" />
               <p className="text-sm font-medium leading-relaxed text-white">{cameraError}</p>
             </div>
           )}
@@ -177,13 +177,13 @@ export const ScannerView = ({ onTabChange }) => {
               placeholder="Barcode eingeben (z. B. 4008400401829)"
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
-              className="flex-1 min-w-0 bg-white border-2 border-slate-200 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 transition-all"
+              className="flex-1 min-w-0 bg-white border-2 border-slate-200 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand/30 transition-all"
               disabled={isLoading}
             />
             <button
               type="submit"
               disabled={isLoading || !manualCode.trim()}
-              className="bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-300 text-white font-bold py-3 px-5 rounded-xl transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+              className="bg-brand-strong hover:bg-brand-deep disabled:bg-slate-300 text-white font-bold py-3 px-5 rounded-xl transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
             >
               {isLoading ? '…' : 'Suchen'}
             </button>
@@ -194,9 +194,9 @@ export const ScannerView = ({ onTabChange }) => {
         <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-xs text-slate-600 space-y-2">
           <p className="font-bold text-slate-800 flex items-center gap-1"><Lightbulb size={14} className="text-amber-500" /> Tipps:</p>
           <ul className="space-y-1">
-            <li className="flex items-center gap-1"><Check size={12} className="text-emerald-500 flex-shrink-0" /> Gute Beleuchtung ist wichtig</li>
-            <li className="flex items-center gap-1"><Check size={12} className="text-emerald-500 flex-shrink-0" /> Barcode sollte deutlich zu sehen sein</li>
-            <li className="flex items-center gap-1"><Check size={12} className="text-emerald-500 flex-shrink-0" /> Scanner funktioniert mit EAN-13 & EAN-8</li>
+            <li className="flex items-center gap-1"><Check size={12} className="text-brand-strong flex-shrink-0" /> Gute Beleuchtung ist wichtig</li>
+            <li className="flex items-center gap-1"><Check size={12} className="text-brand-strong flex-shrink-0" /> Barcode sollte deutlich zu sehen sein</li>
+            <li className="flex items-center gap-1"><Check size={12} className="text-brand-strong flex-shrink-0" /> Scanner funktioniert mit EAN-13 & EAN-8</li>
           </ul>
         </div>
       </div>

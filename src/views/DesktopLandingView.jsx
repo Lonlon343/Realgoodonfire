@@ -5,14 +5,14 @@ export const DesktopLandingView = () => {
   const [legalOpen, setLegalOpen] = useState(false);
 
   return (
-    <div className="h-screen w-full overflow-hidden bg-gradient-to-b from-white via-emerald-50 to-emerald-100 text-slate-900 flex flex-col">
+    <div className="h-screen w-full overflow-hidden bg-gradient-to-b from-white via-brand-soft to-brand-muted text-slate-900 flex flex-col">
 
       <div className="flex-1 w-full max-w-7xl mx-auto px-12 grid grid-cols-2 gap-16 items-center">
 
         <div className="flex flex-col justify-center">
           <h1 className="text-6xl font-bold leading-[1.05] tracking-tight">
             Finde die besten<br />
-            <span className="bg-gradient-to-br from-emerald-400 via-emerald-500 to-emerald-700 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-br from-brand-strong via-brand-strong to-brand-deep bg-clip-text text-transparent">
               Supermarkt-Alternativen
             </span>
           </h1>
@@ -24,14 +24,14 @@ export const DesktopLandingView = () => {
           <div className="mt-10 flex items-center gap-6">
 
             <div className="flex items-center gap-4">
-              <div className="w-28 h-28 bg-white rounded-xl shadow-lg ring-1 ring-emerald-100 p-2">
+              <div className="w-28 h-28 bg-white rounded-xl shadow-lg ring-1 ring-brand-muted p-2">
                 <img
                   src="/Realgood%20AppQR.png"
-                  alt="QR-Code zur realgood App"
+                  alt="QR-Code zur RealGood App"
                   className="w-full h-full object-contain"
                 />
               </div>
-              <p className="text-sm text-slate-500 max-w-[140px] leading-snug">
+              <p className="text-sm text-slate-600 max-w-[140px] leading-snug">
                 Scanne den Code mit dem Handy und probiere es aus!
               </p>
             </div>
@@ -57,20 +57,20 @@ export const DesktopLandingView = () => {
 
       </div>
 
-      <footer className="w-full py-4 px-12 flex items-center justify-between text-xs text-slate-500 border-t border-emerald-100">
-        <span>© {new Date().getFullYear()} realgood</span>
+      <footer className="w-full py-4 px-12 flex items-center justify-between text-xs text-slate-600 border-t border-brand-muted">
+        <span>© {new Date().getFullYear()} RealGood</span>
         <div className="flex items-center gap-6">
           <button
             type="button"
             onClick={() => setLegalOpen(true)}
-            className="hover:text-emerald-600 transition"
+            className="hover:text-brand-deep transition"
           >
             Impressum
           </button>
           <button
             type="button"
             onClick={() => setLegalOpen(true)}
-            className="hover:text-emerald-600 transition"
+            className="hover:text-brand-deep transition"
           >
             Datenschutz
           </button>

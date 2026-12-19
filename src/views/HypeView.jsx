@@ -97,7 +97,7 @@ export const HypeView = () => {
     // wide:     top-right spanning 2 cols (col-span-2 row-span-1)
     // small:    bottom-right, 1 col each — fills 3×2 grid perfectly
 
-    const activeRing = 'ring-3 ring-realgreen ring-offset-2';
+    const activeRing = 'ring-3 ring-brand-strong ring-offset-2';
 
     return (
       <div className="grid grid-cols-3 grid-rows-2 gap-3 px-5 mb-8">
@@ -107,7 +107,7 @@ export const HypeView = () => {
           className={`col-span-1 row-span-2 rounded-squircle bg-gradient-to-br ${featured.accent} relative overflow-hidden flex flex-col justify-end p-4 transition-all duration-300 shadow-lg
             ${activeCategory === featured.name ? `${activeRing} scale-[0.97]` : 'hover:scale-[0.98]'}`}
         >
-          <featured.Icon size={52} strokeWidth={1.5} className="mb-2 text-emerald-600 drop-shadow-lg" />
+          <featured.Icon size={52} strokeWidth={1.5} className="mb-2 text-slate-900 drop-shadow-lg" />
           <span className="text-slate-900 font-bold text-lg tracking-tight">{featured.name}</span>
           {activeCategory === featured.name && (
             <div className="absolute top-3 right-3 bg-white/30 backdrop-blur-sm rounded-full w-6 h-6 flex items-center justify-center">
@@ -122,7 +122,7 @@ export const HypeView = () => {
           className={`col-span-2 row-span-1 rounded-squircle bg-gradient-to-br ${wide.accent} relative overflow-hidden flex items-center gap-3 px-4 transition-all duration-300 shadow-md
             ${activeCategory === wide.name ? `${activeRing} scale-[0.97]` : 'hover:scale-[0.98]'}`}
         >
-          <wide.Icon size={38} strokeWidth={1.5} className="text-emerald-600 drop-shadow-lg" />
+          <wide.Icon size={38} strokeWidth={1.5} className="text-slate-900 drop-shadow-lg" />
           <span className="text-slate-900 font-bold text-base tracking-tight">{wide.name}</span>
           {activeCategory === wide.name && (
             <div className="absolute top-2 right-2 bg-white/30 backdrop-blur-sm rounded-full w-6 h-6 flex items-center justify-center">
@@ -139,7 +139,7 @@ export const HypeView = () => {
             className={`col-span-1 row-span-1 rounded-squircle bg-gradient-to-br ${cat.accent} relative overflow-hidden flex flex-col items-center justify-center p-2 transition-all duration-300 shadow-md
               ${activeCategory === cat.name ? `${activeRing} scale-[0.95]` : 'hover:scale-[0.97]'}`}
           >
-            <cat.Icon size={26} strokeWidth={1.5} className="mb-1 text-emerald-600 drop-shadow" />
+            <cat.Icon size={26} strokeWidth={1.5} className="mb-1 text-slate-900 drop-shadow" />
             <span className="text-slate-900 font-semibold text-[11px] tracking-tight leading-tight text-center">{cat.name}</span>
             {activeCategory === cat.name && (
               <div className="absolute top-1.5 right-1.5 bg-white/30 backdrop-blur-sm rounded-full w-5 h-5 flex items-center justify-center">
@@ -178,7 +178,7 @@ export const HypeView = () => {
         ) : null}
       </div>
       <div className="flex flex-col items-center gap-0.5 pr-1 flex-shrink-0">
-        <Flame size={18} className="text-realorange" />
+        <Flame size={18} className="text-brand" />
         <span className="text-xs font-bold text-slate-700">{product.reviewCount ?? 0}</span>
       </div>
     </div>
@@ -189,9 +189,9 @@ export const HypeView = () => {
       {/* Header */}
       <div className="px-5 pt-8 mb-6 animate-slide-up">
         <div className="flex items-center gap-2 mb-1">
-          <Flame size={22} className="text-realorange" />
+          <Flame size={22} className="text-brand" />
           <h1
-            className="text-2xl font-black text-realgreen tracking-tight"
+            className="text-2xl font-black text-brand-strong tracking-tight"
             style={{ fontFamily: 'Poppins, sans-serif' }}
           >
             Hype Check
@@ -220,7 +220,7 @@ export const HypeView = () => {
           {activeCategory ? (
             <button
               onClick={() => setActiveCategory(null)}
-              className="inline-flex items-center gap-1 bg-realgreen/10 text-realgreen text-xs font-semibold px-3 py-1 rounded-full transition-colors hover:bg-realgreen/20"
+              className="inline-flex items-center gap-1 bg-brand/10 text-brand-deep text-xs font-semibold px-3 py-1 rounded-full transition-colors hover:bg-brand/20"
             >
               {activeCategory}
               <span className="ml-1 text-[10px]">✕</span>
@@ -229,7 +229,7 @@ export const HypeView = () => {
           {activeStore !== 'Alle' ? (
             <button
               onClick={() => setActiveStore('Alle')}
-              className="inline-flex items-center gap-1 rounded-full bg-[#FDE7DE] px-3 py-1 text-xs font-semibold text-[#B45309] transition-colors hover:bg-[#FAD8C9]"
+              className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-deep transition-colors hover:bg-brand-muted"
             >
               {activeStore}
               <span className="ml-1 text-[10px]">✕</span>
@@ -244,7 +244,7 @@ export const HypeView = () => {
 
         {isLoading && (
           <div className="flex justify-center py-8">
-            <Loader2 size={28} className="text-realgreen animate-spin" />
+            <Loader2 size={28} className="text-brand-strong animate-spin" />
           </div>
         )}
 
@@ -254,7 +254,7 @@ export const HypeView = () => {
             <button
               type="button"
               onClick={() => fetchInitial(activeCategory, activeStore)}
-              className="mt-4 inline-flex items-center gap-2 rounded-squircle border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-realgreen transition-all hover:border-emerald-300 hover:bg-emerald-100/80"
+              className="mt-4 inline-flex items-center gap-2 rounded-squircle border border-brand-muted bg-brand-soft px-4 py-2.5 text-sm font-semibold text-brand-deep transition-all hover:border-brand/50 hover:bg-brand-muted/60"
             >
               <RefreshCw size={15} strokeWidth={2} />
               Nochmal versuchen

@@ -12,8 +12,13 @@ import { ProfileView } from './views/ProfileView';
 import { ScannerView } from './views/ScannerView';
 import { CommunityView } from './views/CommunityView';
 import { RatingView } from './views/RatingView';
+import { LegalPageView } from './views/LegalPageView';
+import { getLegalPage } from './utils/legalRoutes';
 
 function App() {
+  // Public legal pages (/datenschutz, /konto-loeschen, /nutzungsregeln) bypass the desktop
+  // landing page, login and Firebase. The path is read once on load.
+  const [legalPage] = useState(() => getLegalPage(window.location.pathname));
   const [activeTab, setActiveTab] = useState('home');
   const [reviewedProduct, setReviewedProduct] = useState(null);
 
@@ -40,6 +45,14 @@ function App() {
         return <HomeView onTabChange={setActiveTab} initialDetailProduct={reviewedProduct} onInitialDetailConsumed={() => setReviewedProduct(null)} />;
     }
   };
+
+  if (legalPage) {
+    return (
+      <ErrorBoundary>
+        <LegalPageView page={legalPage} />
+      </ErrorBoundary>
+    );
+  }
 
   return (
     <ErrorBoundary>

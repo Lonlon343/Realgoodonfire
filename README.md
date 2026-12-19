@@ -78,10 +78,39 @@ reviews, dupes, votes and reports require a real account.
 ## Android
 
 ```bash
-npm run build
-npx cap sync android
+npm run android:sync     # web build + copy into android/
 ```
 
-Then open `android/` in Android Studio. Signing material (`*.jks`,
-`keystore.properties`) and `google-services.json` are ignored by git and must
-never be committed.
+Then open `android/` in Android Studio to run it on a device. The web build
+reads the `VITE_FIREBASE_*` values from `.env`, so a real `.env` must exist
+before syncing a build that is meant for the store.
+
+Google login is offered on the web only. The popup flow cannot complete inside
+the Android WebView; the app uses email and password and the guest session.
+
+### Release bundle for Google Play
+
+1. Create an upload keystore once and keep it and its passwords outside the
+   repository (losing it means asking Google to reset the upload key):
+
+   ```bash
+   keytool -genkeypair -v -keystore realgood-upload.jks -alias upload \
+     -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+2. Copy `android/keystore.properties.example` to `android/keystore.properties`
+   and fill in path, alias and passwords.
+3. Raise `versionCode` in `android/app/build.gradle` by one for every upload
+   (Play rejects a code it has already seen) and set `versionName`.
+4. Build the bundle (needs JDK 21 and the Android SDK):
+
+   ```bash
+   npm run android:bundle
+   ```
+
+   The result is `android/app/build/outputs/bundle/release/app-release.aab`.
+   Without `keystore.properties` the bundle is unsigned and Play refuses it.
+
+Signing material (`*.jks`, `keystore.properties`) and `google-services.json`
+are ignored by git and must never be committed. Device backup of app data is
+switched off (`android:allowBackup="false"`).

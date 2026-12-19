@@ -253,7 +253,7 @@ export const DupeSuggestModal = ({
         </button>
 
         <div className="mb-6 pr-10">
-          <Binoculars size={38} strokeWidth={1.5} className="mb-3 text-realgreen" />
+          <Binoculars size={38} strokeWidth={1.5} className="mb-3 text-brand" />
           <h2 className="text-2xl font-bold text-slate-900" style={{ fontFamily: 'Poppins, sans-serif' }}>
             Welches Originalprodukt wird hier kopiert?
           </h2>
@@ -277,7 +277,7 @@ export const DupeSuggestModal = ({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Originalprodukt suchen"
-                className="w-full rounded-squircle border border-slate-200 bg-white py-3.5 pl-11 pr-4 text-base text-slate-900 placeholder:text-slate-400 focus:border-realgreen focus:outline-none focus:ring-4 focus:ring-realgreen/10"
+                className="w-full rounded-squircle border border-slate-200 bg-white py-3.5 pl-11 pr-4 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-strong focus:outline-none focus:ring-4 focus:ring-brand/10"
                 autoFocus
               />
             </div>
@@ -289,7 +289,7 @@ export const DupeSuggestModal = ({
                 </div>
               ) : isSearching ? (
                 <div className="flex justify-center py-6">
-                  <div className="h-7 w-7 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+                  <div className="h-7 w-7 animate-spin rounded-full border-2 border-brand-strong border-t-transparent" />
                 </div>
               ) : searchResults.length === 0 ? (
                 <div className="px-3 py-6 text-center text-sm text-slate-400">
@@ -302,7 +302,7 @@ export const DupeSuggestModal = ({
                       key={product.id}
                       type="button"
                       onClick={() => setSelectedOriginal(product)}
-                      className="flex w-full items-center gap-3 rounded-squircle border border-transparent px-3 py-3 text-left transition-colors hover:border-emerald-100 hover:bg-emerald-50/60"
+                      className="flex w-full items-center gap-3 rounded-squircle border border-transparent px-3 py-3 text-left transition-colors hover:border-brand-muted hover:bg-brand-soft/60"
                     >
                       <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center overflow-hidden rounded-[1.2rem] bg-[#F5F2EF] p-2">
                         <ProductArtwork
@@ -320,7 +320,7 @@ export const DupeSuggestModal = ({
                         <p className="line-clamp-2 text-sm font-semibold text-slate-900">{product.name}</p>
                         <div className="mt-1 flex items-center justify-between gap-3 text-xs text-slate-500">
                           <span className="truncate">{product.brand || 'Marke unbekannt'}</span>
-                          <span className="whitespace-nowrap font-semibold text-emerald-700">
+                          <span className="whitespace-nowrap font-semibold text-brand-strong">
                             {formatPriceDisplay(product.price)}
                           </span>
                         </div>
@@ -368,7 +368,7 @@ export const DupeSuggestModal = ({
                   <button
                     type="button"
                     onClick={() => setSwapped((prev) => !prev)}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition-all hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-600 active:scale-95"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition-all hover:border-brand-muted hover:bg-brand-soft hover:text-brand-strong active:scale-95"
                     aria-label="Produkte tauschen"
                     title="Rollen tauschen"
                   >
@@ -376,7 +376,7 @@ export const DupeSuggestModal = ({
                   </button>
 
                   {savingsPercent !== null && (
-                    <span className="rounded-full bg-emerald-500 px-2 py-0.5 text-[9px] font-black text-white shadow-sm">
+                    <span className="rounded-full bg-positive-strong px-2 py-0.5 text-[9px] font-black text-white shadow-sm">
                       {savingsPercent}% günstiger
                     </span>
                   )}
@@ -457,7 +457,7 @@ export const DupeSuggestModal = ({
                 type="button"
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="flex-[1.35] rounded-squircle bg-realgreen px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex-[1.35] rounded-squircle bg-brand-strong px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand/20 transition-all hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? 'Wird eingetragen …' : 'Ja, als Dupe eintragen!'}
               </button>
