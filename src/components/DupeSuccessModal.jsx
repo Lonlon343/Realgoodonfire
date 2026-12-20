@@ -28,14 +28,14 @@ export const DupeSuccessModal = ({
           </h2>
         </div>
 
-        <div className="mb-6 rounded-squircle border border-emerald-100 bg-emerald-50/70 p-4">
+        <div className="mb-6 rounded-squircle border border-accent-muted bg-accent-soft p-4">
           <div className="mb-3 flex items-center justify-between gap-3">
             <span className="text-sm font-semibold text-slate-700">System-Startwert</span>
-            <span className="text-sm font-bold text-emerald-700">{displayScore}%</span>
+            <span className="text-sm font-bold text-accent-strong">{displayScore}%</span>
           </div>
 
           <div
-            className="h-3 overflow-hidden rounded-full bg-emerald-100"
+            className="h-3 overflow-hidden rounded-full bg-white ring-1 ring-accent-muted"
             role="progressbar"
             aria-valuenow={displayScore}
             aria-valuemin={0}
@@ -43,7 +43,7 @@ export const DupeSuccessModal = ({
             aria-label="Initialer Match-Score"
           >
             <div
-              className="h-full rounded-full bg-gradient-to-r from-positive to-emerald-400 transition-all duration-700 ease-out"
+              className="h-full rounded-full bg-gradient-to-r from-accent-mid to-accent transition-all duration-700 ease-out"
               style={{ width: `${displayScore}%` }}
             />
           </div>
@@ -61,7 +61,7 @@ export const DupeSuccessModal = ({
         <button
           type="button"
           onClick={onGoHome}
-          className="w-full rounded-squircle bg-brand-strong px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand/20 transition-all hover:bg-brand-deep"
+          className="w-full rounded-squircle btn-brand px-5 py-3.5 text-sm font-semibold"
         >
           Zur Startseite
         </button>

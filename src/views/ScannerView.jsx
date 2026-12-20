@@ -177,13 +177,13 @@ export const ScannerView = ({ onTabChange }) => {
               placeholder="Barcode eingeben (z. B. 4008400401829)"
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
-              className="flex-1 min-w-0 bg-white border-2 border-slate-200 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand/30 transition-all"
+              className="flex-1 min-w-0 bg-white border-2 border-slate-200 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-accent-mid focus:ring-2 focus:ring-accent/30 transition-all"
               disabled={isLoading}
             />
             <button
               type="submit"
               disabled={isLoading || !manualCode.trim()}
-              className="bg-brand-strong hover:bg-brand-deep disabled:bg-slate-300 text-white font-bold py-3 px-5 rounded-xl transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+              className="btn-brand font-bold py-3 px-5 rounded-xl disabled:cursor-not-allowed"
             >
               {isLoading ? '…' : 'Suchen'}
             </button>

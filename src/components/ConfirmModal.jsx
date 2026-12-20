@@ -63,10 +63,10 @@ export const ConfirmModal = ({
             type="button"
             onClick={onConfirm}
             className={[
-              'flex-[1.2] rounded-squircle px-4 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:brightness-105',
+              'flex-[1.2] rounded-squircle px-4 py-3 text-sm font-semibold',
               danger
-                ? 'bg-red-500 shadow-red-200'
-                : 'bg-brand-strong shadow-brand-muted',
+                ? 'bg-red-600 text-white shadow-sm shadow-red-200 transition-all hover:brightness-105'
+                : 'btn-brand',
             ].join(' ')}
           >
             {confirmLabel}

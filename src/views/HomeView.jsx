@@ -117,7 +117,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
         [
           {
             transform: `translateY(${deltaY}px) scale(0.985)`,
-            boxShadow: '0 22px 40px rgba(255, 111, 97, 0.12)',
+            boxShadow: '0 22px 40px rgba(255, 90, 69, 0.12)',
           },
           {
             transform: 'translateY(0) scale(1)',
@@ -150,10 +150,10 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
 
   const getVoteButtonClasses = (type, isActive, isBusy) => {
     const activeClasses = type === 'up'
-      ? 'border-emerald-200 bg-emerald-50 text-positive-strong'
+      ? 'border-accent-muted bg-accent-soft text-accent-strong'
       : 'border-slate-300 bg-slate-100 text-slate-700';
     const idleClasses = type === 'up'
-      ? 'border-transparent text-slate-500 hover:border-emerald-100 hover:bg-emerald-50/80 hover:text-positive-strong'
+      ? 'border-transparent text-slate-500 hover:border-accent-muted hover:bg-accent-soft/80 hover:text-accent-strong'
       : 'border-transparent text-slate-500 hover:border-slate-300 hover:bg-slate-100/80 hover:text-slate-700';
 
     return [
@@ -364,7 +364,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
     <div className="pb-32 bg-[#FDFDFD] font-sans antialiased min-h-screen">
 
       {/* Header Area */}
-      <div className="relative z-10 px-5 pt-8 animate-slide-up">
+      <div className="relative z-10 bg-brand-fade px-5 pt-8 animate-slide-up">
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center gap-3">
             <img src="/icons/logo-160.png" alt="" aria-hidden="true" width="80" height="80" className="h-20 w-20" />
@@ -401,7 +401,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
         <h2 className="text-2xl font-bold text-slate-900 leading-tight mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
           Moin, {greetingName}! <Hamburger size={26} className="inline-block align-middle animate-pulse-gentle text-brand" strokeWidth={1.8} />
         </h2>
-        <p className="text-slate-500 text-sm mb-6 font-medium">
+        <p className="text-slate-600 text-sm mb-6 font-medium">
           Entdecke die besten Snacks in deiner Stadt.
         </p>
 
@@ -415,7 +415,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Produkt suchen …"
               aria-label="Produkt suchen"
-              className="w-full rounded-2xl border border-slate-200 bg-white py-3 pl-10 pr-10 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-brand-strong focus:outline-none focus:ring-2 focus:ring-brand-muted transition-all"
+              className="w-full rounded-2xl border border-slate-200 bg-white py-3 pl-10 pr-10 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-accent-mid focus:outline-none focus:ring-2 focus:ring-accent-muted transition-all"
             />
             {searchQuery && (
               <button
@@ -532,7 +532,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
                 key={product.id}
                 type="button"
                 onClick={() => openProductDetail(product)}
-                className="relative w-64 h-80 flex-shrink-0 squircle overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.08)] group transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_15px_40px_rgba(255,111,97,0.15)] shimmer-bg bg-stone-100 text-left"
+                className="relative w-64 h-80 flex-shrink-0 squircle overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.08)] group transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_15px_40px_rgba(255,90,69,0.15)] shimmer-bg bg-stone-100 text-left"
               >
                 <div className="absolute inset-0 flex items-center justify-center p-5 pb-24">
                   <ProductArtwork
@@ -549,7 +549,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
 
                 <div className="absolute inset-x-0 bottom-0 p-5 flex flex-col justify-end">
-                  <div className="bg-brand-strong backdrop-blur-md text-white text-[10px] font-bold px-3 py-1 rounded-full self-start mb-2.5 uppercase tracking-widest border border-brand/50">
+                  <div className="bg-brand text-ink text-[10px] font-bold px-3 py-1 rounded-full self-start mb-2.5 uppercase tracking-widest glow-brand">
                     AKTUELL IM TREND
                   </div>
                   <h4 className="text-white text-[22px] font-bold leading-tight mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
@@ -657,8 +657,8 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
                   </div>
 
                   <div className="flex flex-col items-center justify-center absolute left-1/2 transform -translate-x-1/2 top-4">
-                    <ArrowRightLeft size={18} className="text-positive mb-1" strokeWidth={2.5} />
-                    <span className="bg-emerald-100/80 text-positive-strong text-[8px] font-black uppercase px-2.5 py-0.5 rounded-full tracking-widest">
+                    <ArrowRightLeft size={18} className="text-accent-mid mb-1" strokeWidth={2.5} />
+                    <span className="border border-accent-muted bg-accent-soft text-accent-strong text-[8px] font-black uppercase px-2.5 py-0.5 rounded-full tracking-widest">
                       MATCH
                     </span>
                   </div>
@@ -681,10 +681,10 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
                           imageClassName="h-full w-full object-contain rounded-[14px]"
                         />
                       </div>
-                      <span className="text-[9px] text-positive-strong uppercase tracking-widest font-bold mb-1">BESTER DUPE</span>
+                      <span className="text-[9px] text-accent-strong uppercase tracking-widest font-bold mb-1">BESTER DUPE</span>
                       <span className="text-[13px] font-bold text-slate-800 text-center line-clamp-2">{item.dupeName}</span>
                     </button>
-                    <span className="mt-0.5">{renderPrice(item.dupePrice, 'text-positive-strong')}</span>
+                    <span className="mt-0.5">{renderPrice(item.dupePrice, 'text-accent-strong')}</span>
                   </div>
                 </div>
 
@@ -699,8 +699,8 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="flex flex-col items-end animate-pop-in">
-                      <span className="text-positive-strong font-bold text-[15px] leading-tight">{Math.round(item.matchScore || 0)}%</span>
-                      <span className="text-[10px] text-positive-strong font-semibold tracking-wide">identisch</span>
+                      <span className="text-accent-strong font-bold text-[15px] leading-tight">{Math.round(item.matchScore || 0)}%</span>
+                      <span className="text-[10px] text-accent-strong font-semibold tracking-wide">identisch</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <button

@@ -1,17 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  /* Marke: Koralle. brand = Flächen, Symbole, Verläufe (Text darauf dunkel);
-     brand-strong = Buttons mit weißer Schrift, Links und Text auf Hell (>= 4,5:1). */
-  --color-brand: #FF6F61;
+  /* Marke: leuchtende Koralle. brand/brand-light = Buttons, Flächen, Symbole —
+     Schrift darauf immer ink (5,6:1 bzw. 6,8:1), nie Weiß.
+     brand-strong/brand-deep = Koralle-Schrift und Ränder auf Hell (>= 4,5:1). */
+  --color-brand: #FF5A45;
+  --color-brand-light: #FF7A66;
   --color-brand-strong: #C8463B;
   --color-brand-deep: #A83229;
   --color-brand-soft: #FFF1EF;
   --color-brand-muted: #FFD9D4;
-  /* Grün nur noch für positive Zustände (bestätigter Dupe, positive Stimme, Erfolg).
-     positive = Flächen und Symbole, positive-strong = Text auf Hell (5,5:1). */
-  --color-positive: #10B981;
-  --color-positive-strong: #047857;
+  --color-ink: #1F1A17;
+  /* Akzent: Türkis (Komplementär zur Koralle), auch für Erfolgs- und Zustimmungs-Zustände.
+     accent = leuchtend, nur Flächen, Balken, dekorative Ränder (trägt keine Bedeutung allein);
+     accent-mid = Symbole und Ränder mit Bedeutung (3,2:1);
+     accent-strong = türkise Schrift (5,4:1 auf Weiß, 5,0:1 auf accent-soft). */
+  --color-accent: #14C8D4;
+  --color-accent-mid: #0E9FB0;
+  --color-accent-strong: #0E7490;
+  --color-accent-soft: #E6FAFB;
+  --color-accent-muted: #A5EDF2;
   --color-realbg: #FAFAFA;
   --radius-squircle: 1.5rem;
 }
@@ -75,6 +83,38 @@
     animation: pulse-gentle 2s ease-in-out infinite;
   }
 
+  /* Primärer Button: leuchtende Koralle mit dunkler Schrift und dezentem Neon-Schein. */
+  .btn-brand {
+    background-color: var(--color-brand);
+    background-image: linear-gradient(180deg, var(--color-brand-light) 0%, var(--color-brand) 100%);
+    color: var(--color-ink);
+    box-shadow: 0 6px 18px -6px rgba(255, 90, 69, 0.55), 0 0 0 1px rgba(255, 90, 69, 0.12);
+    transition-property: box-shadow, transform, translate, scale, filter, background-color;
+    transition-duration: 200ms;
+  }
+
+  .btn-brand:not(:disabled):hover {
+    box-shadow: 0 10px 26px -6px rgba(255, 90, 69, 0.7), 0 0 0 1px rgba(255, 90, 69, 0.2);
+    filter: saturate(1.08);
+  }
+
+  .btn-brand:disabled {
+    background-color: #CBD5E1;
+    background-image: none;
+    color: #475569;
+    box-shadow: none;
+  }
+
+  /* Nur der Schein, für Flächen, die keine Buttons sind. */
+  .glow-brand {
+    box-shadow: 0 8px 22px -8px rgba(255, 90, 69, 0.55);
+  }
+
+  /* Verlauf ins Weiße für große Flächen (Kopfbereiche). */
+  .bg-brand-fade {
+    background-image: linear-gradient(180deg, #FFE3DE 0%, rgba(255, 255, 255, 0) 100%);
+  }
+
   .shimmer-bg {
     background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
     background-size: 200% 100%;
@@ -115,7 +155,7 @@
 
   button:focus,
   button:focus-visible {
-    outline: 2px solid rgba(200, 70, 59, 0.8);
+    outline: 2px solid var(--color-accent-mid);
     outline-offset: 2px;
   }
 }
