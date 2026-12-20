@@ -199,7 +199,7 @@ export const ProductDetailModal = ({
                   {product.name || 'Unbekanntes Produkt'}
                 </h2>
 
-                <p className="mt-2 text-sm font-medium text-slate-500 sm:text-base">
+                <p className="mt-2 text-sm font-medium text-slate-600 sm:text-base">
                   {metaLine || 'Entdeckt und diskutiert von der Community'}
                 </p>
 

@@ -241,7 +241,7 @@ export const LoginModal = () => {
           <button
             type="submit"
             disabled={isSubmitting || isRegisterBlocked}
-            className="w-full rounded-squircle btn-brand px-5 py-3.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-squircle btn-brand px-5 py-3.5 text-sm font-semibold disabled:cursor-not-allowed"
           >
             {isSubmitting ? 'Bitte warten …' : isRegistering ? 'Registrieren' : 'Einloggen'}
           </button>

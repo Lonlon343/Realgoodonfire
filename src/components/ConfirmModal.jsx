@@ -65,7 +65,7 @@ export const ConfirmModal = ({
             className={[
               'flex-[1.2] rounded-squircle px-4 py-3 text-sm font-semibold',
               danger
-                ? 'bg-red-500 text-white shadow-sm shadow-red-200 transition-all hover:brightness-105'
+                ? 'bg-red-600 text-white shadow-sm shadow-red-200 transition-all hover:brightness-105'
                 : 'btn-brand',
             ].join(' ')}
           >

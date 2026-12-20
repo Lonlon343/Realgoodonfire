@@ -117,7 +117,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
         [
           {
             transform: `translateY(${deltaY}px) scale(0.985)`,
-            boxShadow: '0 22px 40px rgba(255, 111, 97, 0.12)',
+            boxShadow: '0 22px 40px rgba(255, 90, 69, 0.12)',
           },
           {
             transform: 'translateY(0) scale(1)',
@@ -401,7 +401,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
         <h2 className="text-2xl font-bold text-slate-900 leading-tight mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
           Moin, {greetingName}! <Hamburger size={26} className="inline-block align-middle animate-pulse-gentle text-brand" strokeWidth={1.8} />
         </h2>
-        <p className="text-slate-500 text-sm mb-6 font-medium">
+        <p className="text-slate-600 text-sm mb-6 font-medium">
           Entdecke die besten Snacks in deiner Stadt.
         </p>
 
@@ -532,7 +532,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
                 key={product.id}
                 type="button"
                 onClick={() => openProductDetail(product)}
-                className="relative w-64 h-80 flex-shrink-0 squircle overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.08)] group transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_15px_40px_rgba(255,111,97,0.15)] shimmer-bg bg-stone-100 text-left"
+                className="relative w-64 h-80 flex-shrink-0 squircle overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.08)] group transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_15px_40px_rgba(255,90,69,0.15)] shimmer-bg bg-stone-100 text-left"
               >
                 <div className="absolute inset-0 flex items-center justify-center p-5 pb-24">
                   <ProductArtwork

@@ -89,7 +89,7 @@
     background-image: linear-gradient(180deg, var(--color-brand-light) 0%, var(--color-brand) 100%);
     color: var(--color-ink);
     box-shadow: 0 6px 18px -6px rgba(255, 90, 69, 0.55), 0 0 0 1px rgba(255, 90, 69, 0.12);
-    transition-property: box-shadow, transform, filter, background-color;
+    transition-property: box-shadow, transform, translate, scale, filter, background-color;
     transition-duration: 200ms;
   }
 

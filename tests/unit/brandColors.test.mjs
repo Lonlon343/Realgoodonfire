@@ -81,6 +81,13 @@ test('green positive tokens are gone', () => {
 test('no dark coral button fills or their hard-coded shadows remain', () => {
   assert.deepEqual(filesMatching(/bg-brand-strong|bg-brand-deep/), []);
   assert.deepEqual(filesMatching(/rgba\(\s*200,\s*70,\s*59/), []);
+  assert.deepEqual(filesMatching(/rgba\(\s*255,\s*111,\s*97/), []);
+});
+
+test('secondary text on the coral fade meets AA', () => {
+  const fadeStart = css.match(/\.bg-brand-fade\s*{[^}]*?(#[0-9A-Fa-f]{6})/)[1];
+  const ratio = contrast('#475569', fadeStart); // slate-600
+  assert.ok(ratio >= 4.5, `slate-600 on ${fadeStart}: ${ratio.toFixed(2)} < 4.5`);
 });
 
 test('no green accent classes outside category palettes', () => {

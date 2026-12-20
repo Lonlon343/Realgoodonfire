@@ -457,7 +457,7 @@ export const DupeSuggestModal = ({
                 type="button"
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="flex-[1.35] rounded-squircle btn-brand px-5 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex-[1.35] rounded-squircle btn-brand px-5 py-3 text-sm font-semibold disabled:cursor-not-allowed"
               >
                 {isSubmitting ? 'Wird eingetragen …' : 'Ja, als Dupe eintragen!'}
               </button>
