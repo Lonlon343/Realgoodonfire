@@ -208,9 +208,9 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
       <form onSubmit={(e) => e.preventDefault()} className="px-4 py-6 space-y-6">
         {/* Success Message */}
         {success && (
-          <div className="bg-green-50 border border-green-200 rounded-xl p-4" role="status">
-            <p className="text-green-700 font-bold">✅ Bewertung gespeichert!</p>
-            <p className="text-sm text-green-700 mt-1">Weiterleitung zur Startseite …</p>
+          <div className="bg-accent-soft border border-accent-muted rounded-xl p-4" role="status">
+            <p className="text-accent-strong font-bold">✅ Bewertung gespeichert!</p>
+            <p className="text-sm text-accent-strong mt-1">Weiterleitung zur Startseite …</p>
           </div>
         )}
 
@@ -263,7 +263,7 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
               value={price}
               onChange={handlePriceChange}
               placeholder="z.B. 2,99"
-              className="flex-1 px-4 py-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand-muted"
+              className="flex-1 px-4 py-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-accent-mid focus:ring-2 focus:ring-accent-muted"
             />
           </div>
           {priceError && (
@@ -278,7 +278,7 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
             id="rating-store"
             value={store}
             onChange={(e) => setStore(e.target.value)}
-            className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand-muted"
+            className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-accent-mid focus:ring-2 focus:ring-accent-muted"
           >
             <option value="">Bitte wählen</option>
             {stores.map((s) => (
@@ -299,7 +299,7 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
             placeholder="z. B. Super lecker, aber zu teuer"
             maxLength="500"
             rows="4"
-            className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand-muted"
+            className="w-full px-4 py-3 border-2 border-slate-300 rounded-lg focus:outline-none focus:border-accent-mid focus:ring-2 focus:ring-accent-muted"
           />
           <p className="text-xs text-slate-500 mt-2">{comment.length}/500</p>
         </div>

@@ -148,7 +148,7 @@ export const LoginModal = () => {
         )}
 
         {authNotice && (
-          <div className="mb-4 rounded-squircle border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700" role="status">
+          <div className="mb-4 rounded-squircle border border-accent-muted bg-accent-soft px-4 py-3 text-sm font-medium text-accent-strong" role="status">
             {authNotice}
           </div>
         )}
@@ -165,7 +165,7 @@ export const LoginModal = () => {
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 placeholder="Wie sollen wir dich nennen?"
-                className="w-full rounded-squircle border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-strong focus:outline-none focus:ring-4 focus:ring-brand/10"
+                className="w-full rounded-squircle border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-accent-mid focus:outline-none focus:ring-4 focus:ring-accent/20"
                 autoComplete="name"
               />
             </div>
@@ -181,7 +181,7 @@ export const LoginModal = () => {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="name@beispiel.de"
-              className="w-full rounded-squircle border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-strong focus:outline-none focus:ring-4 focus:ring-brand/10"
+              className="w-full rounded-squircle border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-accent-mid focus:outline-none focus:ring-4 focus:ring-accent/20"
               autoComplete="email"
             />
           </div>
@@ -196,7 +196,7 @@ export const LoginModal = () => {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="Mindestens 6 Zeichen"
-              className="w-full rounded-squircle border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-strong focus:outline-none focus:ring-4 focus:ring-brand/10"
+              className="w-full rounded-squircle border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-accent-mid focus:outline-none focus:ring-4 focus:ring-accent/20"
               autoComplete={isRegistering ? 'new-password' : 'current-password'}
             />
             {!isRegistering && (
