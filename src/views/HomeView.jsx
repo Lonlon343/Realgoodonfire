@@ -433,7 +433,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
             <div className="absolute inset-x-0 top-full z-30 mt-1.5 rounded-2xl border border-slate-200 bg-white shadow-lg overflow-hidden max-h-80 overflow-y-auto">
               {isSearching ? (
                 <div className="flex items-center justify-center py-6">
-                  <div className="animate-spin rounded-full h-5 w-5 border-2 border-brand-strong border-t-transparent" />
+                  <div className="animate-spin rounded-full h-5 w-5 border-2 border-accent-mid border-t-transparent" />
                 </div>
               ) : searchResults.length === 0 ? (
                 <div className="px-4 py-6 text-center text-sm text-slate-400">
@@ -522,7 +522,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
         <div className="flex overflow-x-auto gap-4 pb-4 scrollbar-hide -mx-5 px-5">
           {isLoadingHome ? (
             <div className="w-full flex justify-center py-10">
-              <div className="animate-spin rounded-full h-8 w-8 border-2 border-brand-strong border-t-transparent"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-2 border-accent-mid border-t-transparent"></div>
             </div>
           ) : trendingProducts.length === 0 ? (
             <p className="text-slate-500 text-sm w-full text-center py-10">Noch keine Trends vorhanden.</p>
@@ -691,7 +691,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
                 <div className="bg-white squircle py-3.5 px-5 flex justify-between items-center gap-4 shadow-sm">
                   <div className="flex flex-col">
                     <span className="text-[11px] text-slate-500 font-medium mb-1">Preisvorteil:</span>
-                    <span className="text-sm font-bold text-slate-900">
+                    <span className={`text-sm font-bold ${hasPriceComparison ? 'text-accent-strong' : 'text-slate-900'}`}>
                       {hasPriceComparison
                         ? `${Math.max(0, Math.round(item.priceSavingsPercentage || 0))}% günstiger`
                         : 'Preisvergleich fehlt'}

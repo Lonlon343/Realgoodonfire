@@ -131,10 +131,10 @@ export const ScannerView = ({ onTabChange }) => {
 
       {/* Scanner View */}
       <div className="flex-1 flex flex-col items-center justify-center px-4 py-6">
-        <div className="relative rounded-2xl overflow-hidden border-4 border-brand/50 shadow-2xl w-full max-w-sm aspect-square bg-black">
+        <div className="relative rounded-2xl overflow-hidden border-4 border-accent/70 shadow-2xl w-full max-w-sm aspect-square bg-black">
           {isLoading && (
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/70">
-              <div className="animate-spin rounded-full h-16 w-16 border-4 border-brand border-t-transparent"></div>
+              <div className="animate-spin rounded-full h-16 w-16 border-4 border-accent border-t-transparent"></div>
             </div>
           )}
 
@@ -191,12 +191,12 @@ export const ScannerView = ({ onTabChange }) => {
         </form>
 
         {/* Info */}
-        <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-xs text-slate-600 space-y-2">
+        <div className="bg-accent-soft border border-accent-muted rounded-xl p-4 text-xs text-slate-600 space-y-2">
           <p className="font-bold text-slate-800 flex items-center gap-1"><Lightbulb size={14} className="text-amber-500" /> Tipps:</p>
           <ul className="space-y-1">
-            <li className="flex items-center gap-1"><Check size={12} className="text-brand-strong flex-shrink-0" /> Gute Beleuchtung ist wichtig</li>
-            <li className="flex items-center gap-1"><Check size={12} className="text-brand-strong flex-shrink-0" /> Barcode sollte deutlich zu sehen sein</li>
-            <li className="flex items-center gap-1"><Check size={12} className="text-brand-strong flex-shrink-0" /> Scanner funktioniert mit EAN-13 & EAN-8</li>
+            <li className="flex items-center gap-1"><Check size={12} className="text-accent-strong flex-shrink-0" /> Gute Beleuchtung ist wichtig</li>
+            <li className="flex items-center gap-1"><Check size={12} className="text-accent-strong flex-shrink-0" /> Barcode sollte deutlich zu sehen sein</li>
+            <li className="flex items-center gap-1"><Check size={12} className="text-accent-strong flex-shrink-0" /> Scanner funktioniert mit EAN-13 & EAN-8</li>
           </ul>
         </div>
       </div>

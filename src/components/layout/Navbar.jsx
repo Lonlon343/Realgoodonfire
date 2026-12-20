@@ -22,14 +22,18 @@ export const Navbar = ({ activeTab, onTabChange }) => {
         onClick={() => onTabChange(tab.id)}
         className={`flex flex-col items-center justify-center py-2 px-4 rounded-xl transition-all duration-300 ${
           isActive
-            ? 'text-brand-strong bg-brand-soft/50 scale-105'
-            : 'text-slate-400 hover:text-brand-strong hover:bg-brand-soft/30'
+            ? 'text-accent-strong bg-accent-soft scale-105'
+            : 'text-slate-400 hover:text-accent-strong hover:bg-accent-soft/60'
         }`}
       >
         <Icon size={22} strokeWidth={isActive ? 2.5 : 2} className="mb-1" />
-        <span className={`text-[10px] font-medium tracking-wide ${isActive ? 'text-brand-strong font-semibold' : 'text-slate-500'}`}>
+        <span className={`text-[10px] font-medium tracking-wide ${isActive ? 'text-accent-strong font-semibold' : 'text-slate-500'}`}>
           {tab.label}
         </span>
+        <span
+          aria-hidden="true"
+          className={`mt-0.5 h-1 w-4 rounded-full transition-colors duration-300 ${isActive ? 'bg-accent shadow-[0_0_8px_rgba(20,200,212,0.7)]' : 'bg-transparent'}`}
+        />
       </button>
     );
   };
