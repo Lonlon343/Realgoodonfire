@@ -26,7 +26,7 @@ export const StoreFilterChips = ({
             className={[
               'inline-flex flex-shrink-0 items-center rounded-full border px-3.5 py-2 text-xs font-semibold transition-all',
               isActive
-                ? 'btn-brand border-brand'
+                ? 'border-accent-mid bg-accent-soft text-accent-strong shadow-[0_6px_16px_-6px_rgba(20,200,212,0.55)]'
                 : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50',
             ].join(' ')}
           >

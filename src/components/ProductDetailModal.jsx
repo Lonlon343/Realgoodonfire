@@ -246,7 +246,7 @@ export const ProductDetailModal = ({
 
             {isLoading ? (
               <div className="flex justify-center py-14">
-                <div className="h-9 w-9 animate-spin rounded-full border-2 border-brand-strong border-t-transparent" />
+                <div className="h-9 w-9 animate-spin rounded-full border-2 border-accent-mid border-t-transparent" />
               </div>
             ) : visibleReviewItems.length === 0 && !hasMore ? (
               <div className="rounded-squircle border border-slate-200/80 bg-white px-6 py-10 text-center shadow-sm">

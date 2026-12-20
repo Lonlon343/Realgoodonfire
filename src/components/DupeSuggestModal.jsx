@@ -289,7 +289,7 @@ export const DupeSuggestModal = ({
                 </div>
               ) : isSearching ? (
                 <div className="flex justify-center py-6">
-                  <div className="h-7 w-7 animate-spin rounded-full border-2 border-brand-strong border-t-transparent" />
+                  <div className="h-7 w-7 animate-spin rounded-full border-2 border-accent-mid border-t-transparent" />
                 </div>
               ) : searchResults.length === 0 ? (
                 <div className="px-3 py-6 text-center text-sm text-slate-400">

@@ -158,7 +158,7 @@ export const FeedView = ({ onTabChange }) => {
           </div>
         ) : isLoading && feedItems.length === 0 ? (
           <div className="flex justify-center py-16">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-strong border-t-transparent" />
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent-mid border-t-transparent" />
           </div>
         ) : visibleFeedItems.length === 0 && !hasMore ? (
           <div className="rounded-squircle border border-slate-200/70 bg-white px-6 py-10 text-center shadow-sm">

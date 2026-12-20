@@ -220,7 +220,7 @@ export const HypeView = () => {
           {activeCategory ? (
             <button
               onClick={() => setActiveCategory(null)}
-              className="inline-flex items-center gap-1 bg-brand/10 text-brand-deep text-xs font-semibold px-3 py-1 rounded-full transition-colors hover:bg-brand/20"
+              className="inline-flex items-center gap-1 border border-accent-muted bg-accent-soft text-accent-strong text-xs font-semibold px-3 py-1 rounded-full transition-colors hover:bg-accent-muted/50"
             >
               {activeCategory}
               <span className="ml-1 text-[10px]">✕</span>
@@ -244,7 +244,7 @@ export const HypeView = () => {
 
         {isLoading && (
           <div className="flex justify-center py-8">
-            <Loader2 size={28} className="text-brand-strong animate-spin" />
+            <Loader2 size={28} className="text-accent-mid animate-spin" />
           </div>
         )}
 

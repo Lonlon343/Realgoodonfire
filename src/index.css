@@ -110,9 +110,11 @@
     box-shadow: 0 8px 22px -8px rgba(255, 90, 69, 0.55);
   }
 
-  /* Verlauf ins Weiße für große Flächen (Kopfbereiche). */
+  /* Verlauf ins Weiße für große Flächen (Kopfbereiche), oben rechts ein zarter türkiser Schimmer. */
   .bg-brand-fade {
-    background-image: linear-gradient(180deg, #FFE3DE 0%, rgba(255, 255, 255, 0) 100%);
+    background-image:
+      radial-gradient(ellipse 70% 60% at 100% 0%, rgba(20, 200, 212, 0.14) 0%, rgba(20, 200, 212, 0) 70%),
+      linear-gradient(180deg, #FFE3DE 0%, rgba(255, 255, 255, 0) 100%);
   }
 
   .shimmer-bg {

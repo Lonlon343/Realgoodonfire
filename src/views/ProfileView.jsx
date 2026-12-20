@@ -154,7 +154,7 @@ export const ProfileView = () => {
   if (authLoading) {
     return (
       <div className="min-h-screen bg-realbg px-5 py-10 pb-32 flex items-center justify-center" role="status" aria-label="Profil wird geladen">
-        <Loader2 size={32} className="animate-spin text-brand-strong" />
+        <Loader2 size={32} className="animate-spin text-accent-mid" />
       </div>
     );
   }
@@ -212,7 +212,7 @@ export const ProfileView = () => {
         {/* Stats grid */}
         {isLoading ? (
           <div className="flex justify-center py-10 mb-8">
-            <Loader2 size={28} className="animate-spin text-brand-strong" />
+            <Loader2 size={28} className="animate-spin text-accent-mid" />
           </div>
         ) : loadError ? (
           <div className="mb-8 rounded-squircle border border-red-100 bg-white px-5 py-8 text-center shadow-sm" role="alert">
