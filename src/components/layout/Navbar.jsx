@@ -44,7 +44,7 @@ export const Navbar = ({ activeTab, onTabChange }) => {
             aria-label="Produkt scannen"
             aria-current={activeTab === 'scanner' ? 'page' : undefined}
             onClick={() => onTabChange('scanner')}
-            className={`flex items-center justify-center w-14 h-14 bg-brand-strong text-white shadow-[0_8px_20px_rgba(200,70,59,0.3)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_25px_rgba(200,70,59,0.4)] hover:bg-brand-deep hover:scale-105 animate-pulse-gentle squircle ${
+            className={`flex items-center justify-center w-14 h-14 btn-brand hover:-translate-y-1 hover:scale-105 animate-pulse-gentle squircle ${
               activeTab === 'scanner' ? 'ring-4 ring-brand-muted scale-105' : ''
             }`}
           >

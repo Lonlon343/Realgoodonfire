@@ -222,7 +222,7 @@ export const ProductDetailModal = ({
                 <button
                   type="button"
                   onClick={handleWriteReview}
-                  className="mt-6 inline-flex min-h-14 items-center justify-center rounded-squircle bg-brand-strong px-6 py-4 text-base font-bold text-white shadow-[0_18px_35px_rgba(200,70,59,0.24)] transition-all hover:-translate-y-0.5 hover:bg-brand-deep"
+                  className="mt-6 inline-flex min-h-14 items-center justify-center rounded-squircle btn-brand px-6 py-4 text-base font-bold hover:-translate-y-0.5"
                 >
                   Eigene Bewertung schreiben ✍️
                 </button>

@@ -549,7 +549,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
 
                 <div className="absolute inset-x-0 bottom-0 p-5 flex flex-col justify-end">
-                  <div className="bg-brand-strong backdrop-blur-md text-white text-[10px] font-bold px-3 py-1 rounded-full self-start mb-2.5 uppercase tracking-widest border border-brand/50">
+                  <div className="bg-brand text-ink text-[10px] font-bold px-3 py-1 rounded-full self-start mb-2.5 uppercase tracking-widest glow-brand">
                     AKTUELL IM TREND
                   </div>
                   <h4 className="text-white text-[22px] font-bold leading-tight mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>

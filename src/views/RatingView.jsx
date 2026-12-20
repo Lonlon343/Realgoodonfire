@@ -316,7 +316,7 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
           type="button"
           disabled={isSubmitting || success || rating === 0}
           onClick={() => requireAuth(() => handleSubmit())}
-          className="w-full px-6 py-4 bg-brand-strong text-white rounded-xl font-bold hover:bg-brand-deep disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+          className="w-full px-6 py-4 btn-brand rounded-xl font-bold disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           <Send size={20} />
           {isSubmitting ? 'Speichere …' : 'Bewertung posten'}

@@ -183,7 +183,7 @@ export const ScannerView = ({ onTabChange }) => {
             <button
               type="submit"
               disabled={isLoading || !manualCode.trim()}
-              className="bg-brand-strong hover:bg-brand-deep disabled:bg-slate-300 text-white font-bold py-3 px-5 rounded-xl transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+              className="btn-brand font-bold py-3 px-5 rounded-xl disabled:cursor-not-allowed"
             >
               {isLoading ? '…' : 'Suchen'}
             </button>

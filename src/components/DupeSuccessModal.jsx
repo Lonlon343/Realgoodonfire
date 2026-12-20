@@ -61,7 +61,7 @@ export const DupeSuccessModal = ({
         <button
           type="button"
           onClick={onGoHome}
-          className="w-full rounded-squircle bg-brand-strong px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand/20 transition-all hover:bg-brand-deep"
+          className="w-full rounded-squircle btn-brand px-5 py-3.5 text-sm font-semibold"
         >
           Zur Startseite
         </button>
