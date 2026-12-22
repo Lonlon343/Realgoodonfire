@@ -12,6 +12,7 @@
     "android:sync": "npm run build && cap sync android",
     "android:bundle": "npm run android:sync && cd android && ./gradlew bundleRelease",
     "demo:video": "node scripts/demo-video/start.mjs",
+    "demo:chapters": "node scripts/demo-video/chapters.mjs",
     "test:rules": "firebase emulators:exec --only firestore --project demo-realgood \"node --test --test-timeout=60000 'tests/**/*.test.mjs'\""
   },
   "dependencies": {

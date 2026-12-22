@@ -175,6 +175,9 @@ export const recordDemo = async ({ rootDir, distDir, workDir, cameraClip }) => {
   mkdirSync(framesDir, { recursive: true });
 
   const frames = [];
+  // Storyboard steps with the index of the first frame captured after the
+  // step began; written as video times to steps.json for the chapter clips.
+  const stepLog = [];
   const pendingWrites = [];
   const blockedRequests = [];
   const pageErrors = [];
@@ -316,6 +319,7 @@ export const recordDemo = async ({ rootDir, distDir, workDir, cameraClip }) => {
 
     const step = async (name, action) => {
       note(`step: ${name}`);
+      stepLog.push({ name, frameIndex: frames.length });
       try {
         await action();
       } catch (error) {
@@ -530,7 +534,13 @@ export const recordDemo = async ({ rootDir, distDir, workDir, cameraClip }) => {
       throw new Error('The screencast delivered no frames.');
     }
 
-    return { frames, scanMode, consoleErrors };
+    const steps = stepLog.map(({ name, frameIndex }) => ({
+      name,
+      time: frames[Math.min(frameIndex, frames.length - 1)].timestamp - frames[0].timestamp,
+    }));
+    writeFileSync(path.join(workDir, 'steps.json'), `${JSON.stringify(steps, null, 2)}\n`);
+
+    return { frames, steps, scanMode, consoleErrors };
   } finally {
     writeFileSync(path.join(workDir, 'record.log'), [
       ...log,
