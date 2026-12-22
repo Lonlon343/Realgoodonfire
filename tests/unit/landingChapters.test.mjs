@@ -126,3 +126,11 @@ describe('clip URLs', () => {
     assert.equal(endStillUrl('dupes'), '/landing/dupes-end.jpg');
   });
 });
+
+describe('chapter status-bar colours', () => {
+  it('gives every chapter a #RRGGBB statusBar', () => {
+    for (const chapter of CHAPTERS) {
+      assert.match(chapter.statusBar ?? '', /^#[0-9A-F]{6}$/i, `chapter "${chapter.key}"`);
+    }
+  });
+});

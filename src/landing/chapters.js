@@ -12,9 +12,12 @@
 // `npm run demo:chapters`.
 //
 // Pure module: imported by the browser bundle and by the Node cut script.
+// statusBar: colour of the app's top edge in that clip (status-bar strip of
+// the phone); re-measure after a new recording if the app header changes.
 export const CHAPTERS = [
   {
     key: 'entdecken',
+    statusBar: '#FCE3DF',
     eyebrow: 'Entdecken',
     title: 'Was gerade gehypt wird',
     text: 'Hype Radar, Neuheiten und Dupes auf einen Blick.',
@@ -24,6 +27,7 @@ export const CHAPTERS = [
   },
   {
     key: 'scannen',
+    statusBar: '#FCE1DE',
     eyebrow: 'Scannen',
     title: 'Barcode scannen, fertig',
     text: 'Produkt suchen oder scannen, die App findet es sofort.',
@@ -33,6 +37,7 @@ export const CHAPTERS = [
   },
   {
     key: 'bewerten',
+    statusBar: '#FDEFEF',
     eyebrow: 'Bewerten',
     title: 'Deine Meinung zählt',
     text: 'Sterne, Preis und Supermarkt in wenigen Sekunden.',
@@ -42,6 +47,7 @@ export const CHAPTERS = [
   },
   {
     key: 'dupes',
+    statusBar: '#FCE1DE',
     eyebrow: 'Dupe-Alarm',
     title: 'Gleich gut, aber günstiger',
     text: 'Die Community stimmt ab, welcher Dupe wirklich mithält.',
@@ -51,6 +57,7 @@ export const CHAPTERS = [
   },
   {
     key: 'hype',
+    statusBar: '#FAFAFA',
     eyebrow: 'Hype Check',
     title: 'Lohnt sich der Hype?',
     text: 'Die beliebtesten Produkte, gefiltert nach deinem Supermarkt.',

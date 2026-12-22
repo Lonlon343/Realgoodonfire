@@ -7,8 +7,9 @@
 // video frame, a new still, a pointer move or while the phone still rotates.
 //
 // Props
-//   chapter          chapter of CHAPTERS (chapters.js); only `rotation: [x, y]`
-//                    is used: the phone turns (damped) to it.
+//   chapter          chapter of CHAPTERS (chapters.js); `rotation: [x, y]`: the
+//                    phone turns (damped) to it; `statusBar`: colour of the
+//                    strip above the video (default #FDFDFD).
 //   clipSrc          clip of the active chapter (clipUrl). A new value loads
 //                    the clip; it plays from 0 to its end and stops on its last
 //                    frame (no loop, no restart).
@@ -34,43 +35,44 @@
 //                    its first state again.
 //   onContextLost    () => void. The WebGL context was lost (webglcontextlost).
 //
-// Playback states
-//   load clip  -> 'playing'  autoplay and not paused, once the video plays
-//              -> 'paused'   not autoplay, or paused
-//              -> 'blocked'  play() rejected (autoplay policy, broken source);
-//                            an AbortError from a superseded play() is ignored
-//   playing    -> 'paused'   paused set to true
-//              -> 'ended'    clip reached its end (stays on the last frame)
-//   paused     -> 'playing'  paused set to false, clip meant to play, not ended
-//   any        -> 'playing'  playToken changed and not paused (rewinds to 0;
-//                            from a user gesture this also lifts 'blocked')
-//   any        -> 'paused'   playToken changed while paused (rewound to 0)
+// Playback states and the stale-event rules: see playback.js (shared with the
+// flat fallback FlatPhone.jsx).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
+import { createClipVideo, createPlayback } from './playback';
 
+// The display is a status-bar strip (app background, camera hole) above the
+// video area; the video area keeps the clip's 720:1558 aspect.
 const SCREEN_W = 0.7;
 const SCREEN_H = SCREEN_W * (1558 / 720);
+const STRIP_H = 0.07;
+const DISPLAY_H = SCREEN_H + STRIP_H;
+const SCREEN_R = 0.075;
+const SCREEN_Y = -STRIP_H / 2; // centre of the video area
+const STRIP_Y = SCREEN_H / 2; // centre of the strip (top of the display)
 const BODY_W = SCREEN_W + 0.05;
-const BODY_H = SCREEN_H + 0.05;
+const BODY_H = DISPLAY_H + 0.05;
+const DEFAULT_STATUS_BAR = '#FDFDFD';
 const DEPTH = 0.085;
 const SCREEN_Z = DEPTH / 2 + 0.0008;
 
-// Rounded rectangle with UVs normalized to [0, 1], so a 720:1558 frame fills it.
-const roundedRectGeometry = (w, h, r) => {
+// Rounded rectangle with UVs normalized to [0, 1], so a 720:1558 frame fills
+// it. rTop and rBottom round the top and bottom corners (0: square).
+const roundedRectGeometry = (w, h, rTop, rBottom = rTop) => {
   const shape = new THREE.Shape();
   const x = -w / 2;
   const y = -h / 2;
-  shape.moveTo(x + r, y);
-  shape.lineTo(x + w - r, y);
-  shape.quadraticCurveTo(x + w, y, x + w, y + r);
-  shape.lineTo(x + w, y + h - r);
-  shape.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  shape.lineTo(x + r, y + h);
-  shape.quadraticCurveTo(x, y + h, x, y + h - r);
-  shape.lineTo(x, y + r);
-  shape.quadraticCurveTo(x, y, x + r, y);
+  shape.moveTo(x + rBottom, y);
+  shape.lineTo(x + w - rBottom, y);
+  if (rBottom) shape.quadraticCurveTo(x + w, y, x + w, y + rBottom);
+  shape.lineTo(x + w, y + h - rTop);
+  if (rTop) shape.quadraticCurveTo(x + w, y + h, x + w - rTop, y + h);
+  shape.lineTo(x + rTop, y + h);
+  if (rTop) shape.quadraticCurveTo(x, y + h, x, y + h - rTop);
+  shape.lineTo(x, y + rBottom);
+  if (rBottom) shape.quadraticCurveTo(x, y, x + rBottom, y);
   const geometry = new THREE.ShapeGeometry(shape, 12);
   const pos = geometry.attributes.position;
   const uv = geometry.attributes.uv;
@@ -89,102 +91,8 @@ const configureScreenTexture = (texture) => {
   return texture;
 };
 
-// Playback of the one video element: plain JS, driven by the component's
-// effects, reports through onChange. See "Playback states" above.
-const createPlayback = (video, initialToken) => {
-  let autoplay = false;
-  let paused = false;
-  let want = false; // the clip is meant to play: autoplay or replay, until it ends or is blocked
-  let generation = 0; // bumps on every load/replay/release: stale play() results stay silent
-  let token = initialToken;
-  let last = null;
-  let onChange = null;
-
-  const emit = (state) => {
-    if (state === last) return;
-    last = state;
-    onChange?.(state);
-  };
-
-  const start = () => {
-    const current = generation;
-    const promise = video.play();
-    promise?.catch?.((error) => {
-      if (current !== generation || error?.name === 'AbortError') return;
-      want = false;
-      emit('blocked');
-    });
-  };
-
-  const onPlaying = () => emit('playing');
-  // At the clip end, 'pause' fires right before 'ended'; 'ended' reports it.
-  const onPause = () => {
-    if (!video.ended) emit('paused');
-  };
-  const onEnded = () => {
-    want = false;
-    emit('ended');
-  };
-
-  return {
-    setListener(listener) {
-      onChange = listener;
-    },
-    setAutoplay(value) {
-      autoplay = Boolean(value);
-    },
-    setPaused(value) {
-      paused = Boolean(value);
-      if (paused) {
-        if (!video.paused) video.pause();
-      } else if (want && video.paused && !video.ended) {
-        start();
-      }
-    },
-    load(src) {
-      generation += 1;
-      last = null;
-      want = autoplay;
-      video.src = src;
-      video.load();
-      if (want && !paused) start();
-      else emit('paused');
-    },
-    replay(nextToken) {
-      if (nextToken === token) return;
-      token = nextToken;
-      generation += 1;
-      want = true;
-      video.currentTime = 0;
-      if (paused) emit('paused');
-      else start();
-    },
-    release() {
-      generation += 1;
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-    },
-    attach() {
-      video.addEventListener('playing', onPlaying);
-      video.addEventListener('pause', onPause);
-      video.addEventListener('ended', onEnded);
-      return () => {
-        video.removeEventListener('playing', onPlaying);
-        video.removeEventListener('pause', onPause);
-        video.removeEventListener('ended', onEnded);
-      };
-    },
-  };
-};
-
 const createClipMedia = (initialToken) => {
-  const video = document.createElement('video');
-  video.muted = true;
-  video.setAttribute('muted', '');
-  video.playsInline = true;
-  video.setAttribute('playsinline', '');
-  video.preload = 'auto';
+  const video = createClipVideo();
   video.crossOrigin = 'anonymous';
   const texture = configureScreenTexture(new THREE.VideoTexture(video));
   return { video, texture, playback: createPlayback(video, initialToken) };
@@ -268,22 +176,28 @@ const pickScreen = ({ stillSrc, still, hasFrame, hadFrame, posterSrc, poster }) 
   return { showVideo: false, image: poster?.texture ?? null };
 };
 
-const PhoneScene = ({ rotation, reducedMotion, video, videoTexture, showVideo, imageTexture, onContextLost }) => {
+const PhoneScene = ({ rotation, statusBar, reducedMotion, video, videoTexture, showVideo, imageTexture, onContextLost }) => {
   const group = useRef(null);
   const pointer = useRef({ x: 0, y: 0 });
   const invalidate = useThree((s) => s.invalidate);
   const gl = useThree((s) => s.gl);
-  const screenGeometry = useMemo(() => roundedRectGeometry(SCREEN_W, SCREEN_H, 0.075), []);
+  // Display (all corners round) and video area (square top under the strip).
+  const displayGeometry = useMemo(() => roundedRectGeometry(SCREEN_W, DISPLAY_H, SCREEN_R), []);
+  const screenGeometry = useMemo(() => roundedRectGeometry(SCREEN_W, SCREEN_H, 0, SCREEN_R), []);
   const [rotX, rotY] = rotation;
 
-  useEffect(() => () => screenGeometry.dispose(), [screenGeometry]);
+  useEffect(() => () => {
+    displayGeometry.dispose();
+    screenGeometry.dispose();
+  }, [displayGeometry, screenGeometry]);
 
   useEffect(() => watchVideoFrames(video, videoTexture, invalidate), [video, videoTexture, invalidate]);
 
-  // A new target rotation starts the damping loop in useFrame.
+  // A new target rotation starts the damping loop in useFrame; a new strip
+  // colour needs one frame.
   useEffect(() => {
     invalidate();
-  }, [invalidate, rotX, rotY, reducedMotion]);
+  }, [invalidate, rotX, rotY, reducedMotion, statusBar]);
 
   useEffect(() => {
     if (reducedMotion) return undefined;
@@ -325,19 +239,23 @@ const PhoneScene = ({ rotation, reducedMotion, video, videoTexture, showVideo, i
         <meshPhysicalMaterial color="#1b1b1f" metalness={0.75} roughness={0.28} clearcoat={1} clearcoatRoughness={0.15} />
       </RoundedBox>
       {/* Screen: black base, video and still as separate layers (one material per texture kind). */}
-      <mesh geometry={screenGeometry} position={[0, 0, SCREEN_Z - 0.0002]}>
+      {/* Display in the chapter's status-bar colour: shows as the strip above the video. */}
+      <mesh geometry={displayGeometry} position={[0, 0, SCREEN_Z - 0.0004]}>
+        <meshBasicMaterial color={statusBar} toneMapped={false} />
+      </mesh>
+      <mesh geometry={screenGeometry} position={[0, SCREEN_Y, SCREEN_Z - 0.0002]}>
         <meshBasicMaterial color="#000000" />
       </mesh>
-      <mesh geometry={screenGeometry} position={[0, 0, SCREEN_Z]} visible={showVideo}>
+      <mesh geometry={screenGeometry} position={[0, SCREEN_Y, SCREEN_Z]} visible={showVideo}>
         <meshBasicMaterial map={videoTexture} toneMapped={false} />
       </mesh>
       {imageTexture && (
-        <mesh geometry={screenGeometry} position={[0, 0, SCREEN_Z + 0.0002]}>
+        <mesh geometry={screenGeometry} position={[0, SCREEN_Y, SCREEN_Z + 0.0002]}>
           <meshBasicMaterial map={imageTexture} toneMapped={false} />
         </mesh>
       )}
-      {/* Punch-hole camera. */}
-      <group position={[0, SCREEN_H / 2 - 0.05, DEPTH / 2 + 0.0015]}>
+      {/* Punch-hole camera, centred in the status-bar strip. */}
+      <group position={[0, STRIP_Y, DEPTH / 2 + 0.0015]}>
         <mesh>
           <circleGeometry args={[0.021, 40]} />
           <meshBasicMaterial color="#030303" />
@@ -455,6 +373,7 @@ const Phone3D = ({
       </Environment>
       <PhoneScene
         rotation={chapter.rotation}
+        statusBar={chapter.statusBar ?? DEFAULT_STATUS_BAR}
         reducedMotion={reducedMotion}
         video={video}
         videoTexture={texture}
