@@ -9,6 +9,7 @@ import { useAuth } from '../context/useAuth';
 import { formatTimeAgo } from '../utils/formatters';
 import { canHideReviewAuthor } from '../utils/hiddenUsers';
 import { Avatar } from './Avatar';
+import { useBackHandler } from '../utils/useBackHandler';
 
 export const ProductDetailModal = ({
   isOpen,
@@ -150,6 +151,8 @@ export const ProductDetailModal = ({
   const totalReviewCount = product?.reviewCount || 0;
   const metaLine = [product?.brand, product?.store].filter(Boolean).join(' • ');
   const visibleReviewItems = filterHiddenReviews(reviewItems).filter((r) => !hiddenReviewIds.includes(r.id));
+
+  useBackHandler(isOpen && Boolean(product), onClose);
 
   if (!isOpen || !product) {
     return null;

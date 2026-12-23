@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Flag, X } from 'lucide-react';
 import { useShop } from '../context/useShop';
 import { useAuth } from '../context/useAuth';
+import { useBackHandler } from '../utils/useBackHandler';
 
 const REPORT_REASONS = [
   { value: 'spam', label: 'Spam oder Werbung' },
@@ -55,6 +56,11 @@ export const ReportModal = ({ isOpen, reviewId, onClose, onReported }) => {
       window.removeEventListener('keydown', handleEscape);
     };
   }, [isOpen, isSubmitting]);
+
+  // Same rule as Escape and the close button: no closing while sending.
+  useBackHandler(isOpen && Boolean(reviewId), () => {
+    if (!isSubmitting) onClose?.();
+  });
 
   if (!isOpen || !reviewId) {
     return null;

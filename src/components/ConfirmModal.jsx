@@ -1,4 +1,5 @@
 import { X } from 'lucide-react';
+import { useBackHandler } from '../utils/useBackHandler';
 
 /**
  * A minimal, styled confirmation modal consistent with the rest of the UI.
@@ -23,6 +24,8 @@ export const ConfirmModal = ({
   onConfirm,
   onCancel,
 }) => {
+  useBackHandler(isOpen, onCancel);
+
   if (!isOpen) return null;
 
   return (

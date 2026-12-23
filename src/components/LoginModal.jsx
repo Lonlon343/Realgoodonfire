@@ -5,6 +5,7 @@ import { useAuth } from '../context/useAuth';
 import { DatenschutzModal } from './DatenschutzModal';
 import { isGoogleLoginAvailable } from '../utils/platform';
 import { LEGAL_PAGES } from '../utils/legalRoutes';
+import { useBackHandler } from '../utils/useBackHandler';
 
 const legalLinkClassName = 'font-semibold text-brand-strong underline underline-offset-2 hover:brightness-90';
 
@@ -53,6 +54,8 @@ export const LoginModal = () => {
     setIsRegistering(false);
     resetForm();
   };
+
+  useBackHandler(isLoginModalOpen, handleClose);
 
   // Keep e-mail and password when switching modes; only the error is cleared.
   const handleToggleMode = () => {

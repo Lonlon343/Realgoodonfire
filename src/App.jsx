@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { App as CapacitorApp } from '@capacitor/app';
 import './App.css';
 import { AuthProvider } from './context/AuthContext';
 import { ShopProvider } from './context/ShopContext';
@@ -14,6 +16,7 @@ import { CommunityView } from './views/CommunityView';
 import { RatingView } from './views/RatingView';
 import { LegalPageView } from './views/LegalPageView';
 import { getLegalPage } from './utils/legalRoutes';
+import { backStack } from './utils/backStack';
 
 function App() {
   // Public legal pages (/datenschutz, /konto-loeschen, /nutzungsregeln) bypass the desktop
@@ -21,6 +24,42 @@ function App() {
   const [legalPage] = useState(() => getLegalPage(window.location.pathname));
   const [activeTab, setActiveTab] = useState('home');
   const [reviewedProduct, setReviewedProduct] = useState(null);
+  const activeTabRef = useRef(activeTab);
+
+  useEffect(() => {
+    activeTabRef.current = activeTab;
+  }, [activeTab]);
+
+  // Android back button (native app only; the web keeps the browser's own
+  // history). Order: close the dialog or menu opened last, else return to the
+  // Home tab, else send the app to the background like the system default
+  // since Android 12 (minimizeApp keeps it warm instead of finishing it).
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return undefined;
+
+    let handle = null;
+    let isCancelled = false;
+
+    CapacitorApp.addListener('backButton', () => {
+      if (backStack.handleBack()) return;
+      if (activeTabRef.current !== 'home') {
+        setActiveTab('home');
+        return;
+      }
+      CapacitorApp.minimizeApp();
+    }).then((listenerHandle) => {
+      if (isCancelled) {
+        listenerHandle.remove();
+      } else {
+        handle = listenerHandle;
+      }
+    });
+
+    return () => {
+      isCancelled = true;
+      handle?.remove();
+    };
+  }, []);
 
   const handleReviewSubmitted = (product) => {
     setReviewedProduct(product);

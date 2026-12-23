@@ -1,4 +1,4 @@
-
+import { useBackHandler } from '../utils/useBackHandler';
 
 const getDisplayScore = (score) => {
   const normalizedScore = Number.isFinite(score) ? score : 0;
@@ -10,6 +10,9 @@ export const DupeSuccessModal = ({
   initialMatchScore = 0,
   onGoHome,
 }) => {
+  // The only action of this dialog; the back button takes the same way out.
+  useBackHandler(isOpen, onGoHome);
+
   if (!isOpen) {
     return null;
   }

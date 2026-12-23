@@ -17,6 +17,7 @@ import {
   parsePriceValue,
   validateRealisticPrice,
 } from '../utils/pricing';
+import { useBackHandler } from '../utils/useBackHandler';
 
 export const DupeSuggestModal = ({
   isOpen,
@@ -105,6 +106,11 @@ export const DupeSuggestModal = ({
     setMissingOriginalPrice('');
     setMissingOriginalPriceError('');
   }, [selectedOriginal?.id, swapped]);
+
+  // Same rule as the close button: no closing while the dupe is being saved.
+  useBackHandler(isOpen && Boolean(dupeProduct), () => {
+    if (!isSubmitting) onClose?.();
+  });
 
   if (!isOpen || !dupeProduct) {
     return null;
