@@ -15,6 +15,7 @@ import {
   validateRealisticPrice,
 } from '../utils/pricing';
 import { getUserFacingErrorMessage } from '../utils/errorMessages';
+import { openScanner } from '../utils/scannerAccess';
 
 const STAR_LABELS = ['1 Stern', '2 Sterne', '3 Sterne', '4 Sterne', '5 Sterne'];
 
@@ -52,7 +53,7 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
         <div className="text-center">
           <p className="text-red-600 font-bold mb-4">❌ Kein Produkt ausgewählt</p>
           <button
-            onClick={() => onTabChange('scanner')}
+            onClick={() => openScanner(onTabChange, requireAuth)}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700"
           >
             Zurück zum Scanner
@@ -174,7 +175,7 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
       <div className="bg-gradient-to-b from-brand-soft to-white px-4 pt-safe-6 pb-6 border-b">
         <button
           type="button"
-          onClick={() => onTabChange('scanner')}
+          onClick={() => openScanner(onTabChange, requireAuth)}
           className="flex items-center gap-2 text-brand-deep font-bold mb-4 hover:text-slate-900"
         >
           <ArrowLeft size={20} />

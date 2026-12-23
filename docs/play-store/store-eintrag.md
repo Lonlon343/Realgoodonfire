@@ -24,7 +24,7 @@ So funktioniert es:
 • Dupes vorschlagen und über Vorschläge anderer abstimmen
 • In der Hype-Liste sehen, was gerade am meisten bewertet wird
 
-Scannen und Lesen geht ohne Konto. Für eigene Bewertungen, Dupes und
+Lesen geht ohne Konto. Zum Scannen und für eigene Bewertungen, Dupes und
 Abstimmungen meldest du dich mit E-Mail und Passwort an.
 
 Fair und ohne Werbung: RealGood zeigt keine Anzeigen und setzt kein Tracking

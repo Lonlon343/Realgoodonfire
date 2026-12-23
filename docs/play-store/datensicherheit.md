@@ -52,6 +52,6 @@ ist vor dem Absenden zu klären (offener Punkt).
 | Erklärung | Antwort |
 | --- | --- |
 | Anzeigen | Nein |
-| App-Zugriff für Prüfer | Testkonto mit E-Mail und Passwort hinterlegen, da Bewertungen ein Konto brauchen |
+| App-Zugriff für Prüfer | Testkonto mit E-Mail und Passwort hinterlegen, da Scannen und Bewertungen ein Konto brauchen |
 | Nutzergenerierte Inhalte | Ja; Meldefunktion, Ausblenden von Nutzern und Nutzungsregeln in der App |
 | Nachrichten-App, Gesundheits-App, Finanzfunktionen, Behörden-App | Nein |

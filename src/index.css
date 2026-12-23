@@ -187,9 +187,17 @@
     cursor: pointer;
   }
 
-  button:focus,
+  /* Focus ring for keyboard use only: :focus alone also matched after a tap or
+     click and left the ring on the last tapped tab. */
   button:focus-visible {
     outline: 2px solid var(--color-accent-mid);
     outline-offset: 2px;
+  }
+
+  /* No grey flash on tap in the Android WebView and mobile browsers. */
+  button,
+  a,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
   }
 }
