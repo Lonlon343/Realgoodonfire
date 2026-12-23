@@ -76,11 +76,18 @@ export const ScannerView = ({ onTabChange }) => {
   const [cameraError, setCameraError] = useState('');
   const lookupInFlightRef = useRef(false);
   const navigateTimeoutRef = useRef(null);
+  // A lookup that finishes after the user left this tab (tab bar or back
+  // button) must not switch to the rating tab any more.
+  const isMountedRef = useRef(false);
 
-  useEffect(() => () => {
-    if (navigateTimeoutRef.current) {
-      clearTimeout(navigateTimeoutRef.current);
-    }
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (navigateTimeoutRef.current) {
+        clearTimeout(navigateTimeoutRef.current);
+      }
+    };
   }, []);
 
   const lookupProduct = async (code, { clearManualInput = false } = {}) => {
@@ -93,6 +100,8 @@ export const ScannerView = ({ onTabChange }) => {
 
     try {
       const product = await fetchProductByBarcode(code);
+
+      if (!isMountedRef.current) return;
 
       if (product) {
         setCurrentProduct(product);
