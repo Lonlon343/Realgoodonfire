@@ -59,7 +59,7 @@ function App() {
       <MobileGate>
         <AuthProvider>
           <ShopProvider>
-            <div className="min-h-screen bg-slate-50 pb-24">
+            <div className="min-h-screen bg-slate-50 pb-safe-24">
               {renderView()}
             </div>
             <Navbar activeTab={activeTab} onTabChange={setActiveTab} />

@@ -58,7 +58,7 @@ export const DatenschutzModal = ({ isOpen, onClose, initialPage = LEGAL_PAGES.pr
       aria-labelledby="legal-title"
     >
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-realbg/90 backdrop-blur-md border-b border-slate-200/60 px-5 py-4">
+      <div className="sticky top-0 z-10 bg-realbg/90 backdrop-blur-md border-b border-slate-200/60 px-5 pt-safe-4 pb-4">
         <button
           type="button"
           onClick={handleBack}
@@ -77,7 +77,7 @@ export const DatenschutzModal = ({ isOpen, onClose, initialPage = LEGAL_PAGES.pr
       </div>
 
       {/* Content */}
-      <div className="px-5 py-6 pb-24 max-w-2xl mx-auto space-y-8">
+      <div className="px-5 py-6 pb-safe-24 max-w-2xl mx-auto space-y-8">
         {renderContent()}
       </div>
     </div>

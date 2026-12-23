@@ -187,7 +187,7 @@ export const HypeView = () => {
   return (
     <div className="pb-32 bg-realbg font-sans antialiased min-h-screen">
       {/* Header */}
-      <div className="px-5 pt-8 mb-6 animate-slide-up">
+      <div className="px-5 pt-safe-8 mb-6 animate-slide-up">
         <div className="flex items-center gap-2 mb-1">
           <Flame size={22} className="text-brand" />
           <h1

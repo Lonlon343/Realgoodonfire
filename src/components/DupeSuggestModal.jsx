@@ -236,7 +236,7 @@ export const DupeSuggestModal = ({
   }
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center p-5">
+    <div className="fixed inset-0 z-[110] flex items-center justify-center px-5 pt-safe-5 pb-safe-5">
       <div
         className="absolute inset-0 bg-black/40 backdrop-blur-sm"
         onClick={handleClose}

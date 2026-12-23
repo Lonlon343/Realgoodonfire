@@ -122,7 +122,7 @@ export const ScannerView = ({ onTabChange }) => {
   };
 
   return (
-    <div className="h-full flex flex-col bg-slate-50 text-slate-900 pb-24">
+    <div className="h-full flex flex-col bg-slate-50 text-slate-900 pt-safe pb-24">
       {/* Header */}
       <div className="px-4 py-6 border-b border-slate-200">
         <h2 className="text-2xl font-bold text-center text-brand-strong flex items-center justify-center gap-2"><ScanBarcode size={26} strokeWidth={2} /> Barcode Scanner</h2>

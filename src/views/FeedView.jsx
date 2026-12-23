@@ -129,7 +129,7 @@ export const FeedView = ({ onTabChange }) => {
   return (
     <div className="min-h-screen bg-[#FDFDFD] pb-32">
       <div className="sticky top-0 z-20 border-b border-slate-200/70 bg-[#FDFDFD]/85 backdrop-blur-md">
-        <div className="px-5 py-4">
+        <div className="px-5 pt-safe-4 pb-4">
           <h1 className="text-2xl font-bold text-slate-900" style={{ fontFamily: 'Poppins, sans-serif' }}>
             Community Feed <MessageSquare size={20} className="inline-block align-middle ml-1 text-brand-strong" strokeWidth={1.8} />
           </h1>
@@ -271,7 +271,7 @@ export const FeedView = ({ onTabChange }) => {
       />
 
       {reportToast ? (
-        <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[150] flex justify-center px-5">
+        <div className="pointer-events-none fixed inset-x-0 bottom-safe-24 z-[150] flex justify-center px-5">
           <div className="pointer-events-auto rounded-full bg-slate-900 px-5 py-3 text-sm font-medium text-white shadow-lg">
             {reportToast}
           </div>

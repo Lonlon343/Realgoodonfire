@@ -156,10 +156,10 @@ export const ProductDetailModal = ({
   }
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-5">
+    <div className="fixed inset-0 z-[120] flex items-center justify-center px-3 pt-safe-3 pb-safe-3 sm:px-5 sm:pt-safe-5 sm:pb-safe-5">
       <div className="absolute inset-0 bg-black/45 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="relative z-10 flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[2rem] bg-[#FDFDFD] shadow-[0_35px_90px_rgba(15,23,42,0.28)]">
+      <div className="relative z-10 flex max-h-[min(92vh,100%)] w-full max-w-3xl flex-col overflow-hidden rounded-[2rem] bg-[#FDFDFD] shadow-[0_35px_90px_rgba(15,23,42,0.28)]">
         <button
           type="button"
           onClick={onClose}

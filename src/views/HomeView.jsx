@@ -364,7 +364,7 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
     <div className="pb-32 bg-[#FDFDFD] font-sans antialiased min-h-screen">
 
       {/* Header Area */}
-      <div className="relative z-10 bg-brand-fade px-5 pt-8 animate-slide-up">
+      <div className="relative z-10 bg-brand-fade px-5 pt-safe-8 animate-slide-up">
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center gap-3">
             <img src="/icons/logo-160.png" alt="" aria-hidden="true" width="80" height="80" className="h-20 w-20" />

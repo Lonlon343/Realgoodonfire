@@ -41,7 +41,7 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
 
   if (!currentProduct) {
     return (
-      <div className="pb-24 px-4 py-8">
+      <div className="pb-24 px-4 pt-safe-8">
         <div className="text-center">
           <p className="text-red-600 font-bold mb-4">❌ Kein Produkt ausgewählt</p>
           <button
@@ -162,7 +162,7 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
   return (
     <div className="pb-24">
       {/* Header */}
-      <div className="bg-gradient-to-b from-brand-soft to-white px-4 py-6 border-b">
+      <div className="bg-gradient-to-b from-brand-soft to-white px-4 pt-safe-6 pb-6 border-b">
         <button
           type="button"
           onClick={() => onTabChange('scanner')}

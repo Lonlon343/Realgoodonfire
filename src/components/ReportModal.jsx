@@ -98,14 +98,14 @@ export const ReportModal = ({ isOpen, reviewId, onClose, onReported }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[140] flex items-end justify-center sm:items-center sm:p-5"
+      className="fixed inset-0 z-[140] flex items-end justify-center pt-safe sm:items-center sm:px-5 sm:pt-safe-5 sm:pb-safe-5"
       role="dialog"
       aria-modal="true"
       aria-labelledby="report-modal-title"
     >
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={handleClose} />
 
-      <div className="relative z-10 flex w-full max-w-md flex-col rounded-t-[2rem] bg-realbg p-6 shadow-2xl animate-pop-in sm:rounded-squircle">
+      <div className="relative z-10 flex w-full max-w-md flex-col rounded-t-[2rem] bg-realbg px-6 pt-6 pb-safe-6 shadow-2xl sm:pb-6 animate-pop-in sm:rounded-squircle">
         <button
           type="button"
           onClick={handleClose}
