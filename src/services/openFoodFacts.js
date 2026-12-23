@@ -56,6 +56,10 @@ export async function fetchOpenFoodFactsProduct(barcode, {
       throw new ProductLookupError(LOOKUP_ERROR_NETWORK, 'Open Food Facts nicht erreichbar', { cause: error });
     }
 
+    // OFF sends `access-control-allow-origin: *` on its 404 too (probe
+    // 2026-12-23 with Origin https://localhost, the Capacitor WebView origin),
+    // so in the browser and the app the 404 reaches this line as a response
+    // and is not turned into a CORS TypeError.
     if (response.status === 404) {
       throw new ProductLookupError(LOOKUP_ERROR_NOT_FOUND, `Produkt mit Barcode ${barcode} nicht gefunden`, { status: 404 });
     }
