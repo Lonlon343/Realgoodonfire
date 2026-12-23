@@ -9,6 +9,7 @@ import { useShop } from '../context/useShop';
 import { useAuth } from '../context/useAuth';
 import { formatPriceDisplay, isDisplayablePrice } from '../utils/pricing';
 import { formatTimeAgo } from '../utils/formatters';
+import { useBackHandler } from '../utils/useBackHandler';
 
 export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailConsumed }) => {
   const {
@@ -352,6 +353,13 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
     }
     setShowLogoutModal(true);
   };
+
+  // The result list covers the page from two characters on; back clears the
+  // search like its X button.
+  useBackHandler(searchQuery.trim().length >= 2, () => {
+    setSearchQuery('');
+    setSearchResults([]);
+  });
 
   const greetingName = user?.displayName?.trim().split(/\s+/)[0] || 'Foodie';
 
