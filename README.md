@@ -85,8 +85,8 @@ npx firebase-tools deploy --only firestore:rules,firestore:indexes
 ```
 
 Anonymous sign-in must be enabled in Firebase Authentication: the app signs
-every visitor in anonymously so that scanned products can be stored, while
-reviews, dupes, votes and reports require a real account.
+every visitor in anonymously. Scanning (owner decision 2026-12-23), reviews,
+dupes, votes and reports require a real account; guests can browse and read.
 
 ## Android
 
