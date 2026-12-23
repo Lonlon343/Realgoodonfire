@@ -54,9 +54,13 @@ export const normalizeProductImage = (value) => {
 };
 
 // ── Map OpenFoodFacts tags to one of the app categories ──
-// Each tag ("en:soft-drinks") is compared word by word ("soft", "drinks") with
-// whole keywords, never as a substring: "tea" must not hit "steaks". The first
-// category in this order with a matching word wins; no match -> default.
+// A tag ("en:soft-drinks") is split into words ("soft", "drinks") and compared
+// with whole keywords, never as a substring: "tea" must not hit "steaks".
+// English and German tags name the product type in their last word ("water-
+// biscuits" are biscuits, "erfrischungsgetränke" are drinks), so only that head
+// word counts there; for other languages every word counts. German heads also
+// match by word ending ("erfrischungsgetränke" ends in "getränke"). The first
+// category in this order with a match wins; no match -> default.
 const CATEGORY_MATCHERS = [
   {
     category: 'Getränke',
@@ -64,6 +68,7 @@ const CATEGORY_MATCHERS = [
       'beverage', 'beverages', 'drink', 'drinks', 'water', 'waters', 'juice', 'juices',
       'soda', 'sodas', 'coffee', 'coffees', 'tea', 'teas', 'getränke', 'boisson', 'boissons',
     ],
+    germanEndings: ['getränke', 'saft', 'säfte', 'wasser'],
   },
   {
     category: 'Snacks',
@@ -72,44 +77,89 @@ const CATEGORY_MATCHERS = [
       'sweets', 'candy', 'candies', 'chocolate', 'chocolates', 'biscuit', 'biscuits',
       'confectionery', 'confectioneries', 'süßwaren', 'confiserie', 'confiseries',
     ],
+    germanEndings: ['süßwaren', 'schokolade', 'kekse', 'chips'],
   },
   {
     category: 'Kühlware',
     keywords: [
       'dairy', 'dairies', 'milk', 'milks', 'milch', 'cheese', 'cheeses', 'käse',
-      'yogurt', 'yogurts', 'yoghurt', 'yoghurts', 'joghurt', 'fresh', 'refrigerated',
+      'yogurt', 'yogurts', 'yoghurt', 'yoghurts', 'joghurt',
       'meat', 'meats', 'fleisch', 'wurst', 'sausages',
     ],
+    germanEndings: ['milchprodukte', 'milch', 'käse', 'joghurt', 'wurst', 'wurstwaren', 'fleisch'],
   },
 ];
 
-// Words of one tag without its language prefix ("en:", "de:"), lowercase.
-const tagWords = (tag) => {
+// Languages whose compound tags put the product type last.
+const HEAD_FINAL_LANGUAGES = new Set(['', 'en', 'de']);
+// Words that start a trailing qualifier: "salty-snacks-made-from-potato".
+const QUALIFIER_WORDS = new Set(['made', 'with', 'from', 'for', 'in', 'of']);
+
+// Language (without ":", '' if none) and lowercase words of one tag.
+const parseTag = (tag) => {
   if (typeof tag !== 'string') {
-    return [];
+    return { language: '', words: [] };
   }
 
-  const value = tag.trim().toLowerCase().replace(/^[a-z]{2,3}:/, '');
-  return value.split(/[-\s]+/).filter(Boolean);
+  const value = tag.trim().toLowerCase();
+  const prefix = value.match(/^([a-z]{2,3}):/);
+
+  return {
+    language: prefix ? prefix[1] : '',
+    words: value.slice(prefix ? prefix[0].length : 0).split(/[-\s]+/).filter(Boolean),
+  };
+};
+
+// Head words: the last word before a qualifier, for each part around "and"
+// ("meats-and-their-products" -> "meats", "products").
+const headWords = (words) => {
+  const heads = [];
+  let part = [];
+
+  const closePart = () => {
+    const cut = part.findIndex((word) => QUALIFIER_WORDS.has(word));
+    const kept = cut === -1 ? part : part.slice(0, cut);
+    if (kept.length > 0) heads.push(kept[kept.length - 1]);
+    part = [];
+  };
+
+  words.forEach((word) => {
+    if (word === 'and') {
+      closePart();
+    } else {
+      part.push(word);
+    }
+  });
+  closePart();
+
+  return heads;
 };
 
 // Umbrella tags that mix food and drink ("plant-based-foods-and-beverages",
 // "vegetable-based-foods-and-beverages") say nothing about the product type.
 const isMixedUmbrellaTag = (words) => words.includes('foods') && words.includes('beverages');
 
+const matchesCategory = ({ keywords, germanEndings }, { language, word }) => (
+  keywords.includes(word)
+  || (language === 'de' && germanEndings.some((ending) => word.endsWith(ending)))
+);
+
 export function mapCategory(offTags = []) {
-  const words = new Set();
+  const candidates = [];
 
   (Array.isArray(offTags) ? offTags : []).forEach((tag) => {
-    const parts = tagWords(tag);
+    const { language, words } = parseTag(tag);
 
-    if (!isMixedUmbrellaTag(parts)) {
-      parts.forEach((word) => words.add(word));
+    if (isMixedUmbrellaTag(words)) {
+      return;
     }
+
+    const counted = HEAD_FINAL_LANGUAGES.has(language) ? headWords(words) : words;
+    counted.forEach((word) => candidates.push({ language, word }));
   });
 
-  for (const { category, keywords } of CATEGORY_MATCHERS) {
-    if (keywords.some((keyword) => words.has(keyword))) return category;
+  for (const matcher of CATEGORY_MATCHERS) {
+    if (candidates.some((candidate) => matchesCategory(matcher, candidate))) return matcher.category;
   }
 
   return DEFAULT_PRODUCT_CATEGORY;

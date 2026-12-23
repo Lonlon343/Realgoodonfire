@@ -40,7 +40,8 @@ const REAL_PRODUCTS = [
       'en:breakfasts', 'en:desserts', 'en:spreads', 'en:sweet-spreads', 'fr:pates-a-tartiner', 'en:chocolate-spreads',
       'en:hazelnut-spreads', 'en:cocoa-and-hazelnuts-spreads', 'en:confectionary-based-spreads',
     ],
-    expected: 'Snacks',
+    // A spread: "chocolate" is only a modifier of "spreads", no tag names sweets.
+    expected: 'Vorrat',
   },
   {
     barcode: '5053990156009',
@@ -122,5 +123,44 @@ describe('mapCategory edge cases', () => {
 
   it('skips non-string entries', () => {
     assert.equal(mapCategory([null, 42, 'en:crisps']), 'Snacks');
+  });
+});
+
+// Constructed tags (not fetched, not claimed to exist in the OFF taxonomy):
+// they pin the head-word rule and the German word endings.
+describe('mapCategory constructed cases', () => {
+  const cases = [
+    ['en:water-biscuits', 'Snacks'],
+    ['en:soda-breads', DEFAULT_PRODUCT_CATEGORY],
+    ['en:milk-chocolates', 'Snacks'],
+    ['en:tea-based-beverages', 'Getränke'],
+    ['en:energy-drinks', 'Getränke'],
+    ['en:plant-based-beverages', 'Getränke'],
+    ['en:salty-snacks-made-from-potato', 'Snacks'],
+    ['en:meat-alternatives', DEFAULT_PRODUCT_CATEGORY],
+    ['en:fresh-vegetables', DEFAULT_PRODUCT_CATEGORY],
+    ['en:coffee-beans', DEFAULT_PRODUCT_CATEGORY],
+    ['de:getränke', 'Getränke'],
+    ['de:erfrischungsgetränke', 'Getränke'],
+    ['de:orangensaft', 'Getränke'],
+    ['de:mineralwasser', 'Getränke'],
+    ['de:milchprodukte', 'Kühlware'],
+    ['de:wurstwaren', 'Kühlware'],
+    ['de:bratwurst', 'Kühlware'],
+    ['de:frischkäse', 'Kühlware'],
+    ['de:milchschokolade', 'Snacks'],
+    ['de:alkoholfreie-getränke', 'Getränke'],
+    ['fr:boissons-gazeuses', 'Getränke'],
+  ];
+
+  cases.forEach(([tag, expected]) => {
+    it(`${tag} is ${expected}`, () => {
+      assert.equal(mapCategory([tag]), expected);
+    });
+  });
+
+  it('German word endings apply to de: tags only', () => {
+    assert.equal(mapCategory(['en:erfrischungsgetränke']), DEFAULT_PRODUCT_CATEGORY);
+    assert.equal(mapCategory(['fr:bratwurst']), DEFAULT_PRODUCT_CATEGORY);
   });
 });
