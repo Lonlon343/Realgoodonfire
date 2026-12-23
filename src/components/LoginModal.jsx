@@ -285,7 +285,7 @@ export const LoginModal = () => {
             </>
           )}
 
-          {/* Applies to every way in, including Google sign-in, which can also create an account. */}
+          {/* Applies to every way in: e-mail login today, and Google sign-in (which can also create an account) once GOOGLE_LOGIN_ENABLED is on again. */}
           <p className="mt-4 text-center text-xs leading-relaxed text-slate-500">
             Mit der Anmeldung akzeptierst du unsere{' '}
             <button type="button" onClick={openLegalPage(LEGAL_PAGES.communityRules)} className={legalLinkClassName}>
