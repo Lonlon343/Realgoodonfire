@@ -9,6 +9,9 @@ import { useAuth } from '../context/useAuth';
 import { formatTimeAgo } from '../utils/formatters';
 import { canHideReviewAuthor } from '../utils/hiddenUsers';
 import { Avatar } from './Avatar';
+import { useBackHandler } from '../utils/useBackHandler';
+
+const OPEN_FOOD_FACTS_URL = 'https://world.openfoodfacts.org';
 
 export const ProductDetailModal = ({
   isOpen,
@@ -151,15 +154,17 @@ export const ProductDetailModal = ({
   const metaLine = [product?.brand, product?.store].filter(Boolean).join(' • ');
   const visibleReviewItems = filterHiddenReviews(reviewItems).filter((r) => !hiddenReviewIds.includes(r.id));
 
+  useBackHandler(isOpen && Boolean(product), onClose);
+
   if (!isOpen || !product) {
     return null;
   }
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-5">
+    <div className="fixed inset-0 z-[120] flex items-center justify-center px-3 pt-safe-3 pb-safe-3 sm:px-5 sm:pt-safe-5 sm:pb-safe-5">
       <div className="absolute inset-0 bg-black/45 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="relative z-10 flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[2rem] bg-[#FDFDFD] shadow-[0_35px_90px_rgba(15,23,42,0.28)]">
+      <div className="relative z-10 flex max-h-[min(92vh,100%)] w-full max-w-3xl flex-col overflow-hidden rounded-[2rem] bg-[#FDFDFD] shadow-[0_35px_90px_rgba(15,23,42,0.28)]">
         <button
           type="button"
           onClick={onClose}
@@ -308,6 +313,22 @@ export const ProductDetailModal = ({
                 ) : null}
               </div>
             )}
+
+            {/* Attribution required by the Open Food Facts terms of use (licence + link).
+                target=_blank: new tab on the web; in the Android app Capacitor hands any
+                foreign-host navigation to the system browser, so the app is not left. */}
+            <p className="mt-8 text-center text-xs text-slate-500">
+              Produktdaten und Bilder:{' '}
+              <a
+                href={OPEN_FOOD_FACTS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 hover:text-slate-700"
+              >
+                Open Food Facts
+              </a>{' '}
+              (ODbL, Bilder CC BY-SA)
+            </p>
           </div>
         </div>
 

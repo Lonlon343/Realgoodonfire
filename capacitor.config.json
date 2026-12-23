@@ -1,5 +1,11 @@
 {
   "appId": "com.leonh.realgood",
   "appName": "RealGood",
-  "webDir": "dist"
+  "webDir": "dist",
+  "plugins": {
+    "SystemBars": {
+      "style": "LIGHT",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
 }

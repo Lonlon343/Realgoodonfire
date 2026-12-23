@@ -39,7 +39,7 @@ export const LegalPageView = ({ page }) => {
   return (
     <div className="min-h-screen bg-realbg">
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-realbg/90 backdrop-blur-md border-b border-slate-200/60 px-5 py-4">
+      <div className="sticky top-0 z-10 bg-realbg/90 backdrop-blur-md border-b border-slate-200/60 px-5 pt-safe-4 pb-4">
         <div className="max-w-2xl mx-auto">
           <a href="/" className="inline-flex items-center gap-2 text-brand-strong font-semibold text-sm">
             <ArrowLeft size={18} />
@@ -55,7 +55,7 @@ export const LegalPageView = ({ page }) => {
       </div>
 
       {/* Content */}
-      <main className="px-5 py-6 pb-24 max-w-2xl mx-auto space-y-8">
+      <main className="px-5 py-6 pb-safe-24 max-w-2xl mx-auto space-y-8">
         {renderContent(page)}
       </main>
     </div>

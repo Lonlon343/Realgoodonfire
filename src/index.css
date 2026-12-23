@@ -31,6 +31,31 @@
 /* Niedrige Fenster (kurze Laptop-Viewports, Zoom): kompaktes Layout der Landing. */
 @custom-variant short (@media (max-height: 620px));
 
+/* Safe areas (Android edge-to-edge in the Capacitor app, notches in mobile browsers).
+   env() is 0 wherever the page is not drawn under a system bar, so the web layout stays as it is.
+   In the app, Capacitor 8 hands the real insets to WebView >= 140 (viewport-fit=cover in index.html);
+   on older WebViews it pads the WebView natively and reports 0 here, so nothing is padded twice.
+   pt-safe / pb-safe: just the inset. pt-safe-8 / pb-safe-24 / bottom-safe-24: a spacing step plus the inset. */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@utility pt-safe-* {
+  padding-top: calc(var(--spacing) * --value(number) + env(safe-area-inset-top, 0px));
+}
+
+@utility pb-safe-* {
+  padding-bottom: calc(var(--spacing) * --value(number) + env(safe-area-inset-bottom, 0px));
+}
+
+@utility bottom-safe-* {
+  bottom: calc(var(--spacing) * --value(number) + env(safe-area-inset-bottom, 0px));
+}
+
 @layer utilities {
   .squircle {
     border-radius: 1.5rem;

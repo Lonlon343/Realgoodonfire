@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { EyeOff, Flag, MoreHorizontal } from 'lucide-react';
 import { ConfirmModal } from './ConfirmModal';
 import { useShop } from '../context/useShop';
+import { useBackHandler } from '../utils/useBackHandler';
 
 // Options menu ("…") on a review card: "Bewertung melden" and "Nutzer
 // ausblenden". The parent decides which actions apply; without any action the
@@ -30,6 +31,8 @@ export const ReviewActionsMenu = ({ onReport, onHide }) => {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen]);
+
+  useBackHandler(isOpen, () => setIsOpen(false));
 
   if (!onReport && !onHide) return null;
 

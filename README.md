@@ -98,8 +98,12 @@ Then open `android/` in Android Studio to run it on a device. The web build
 reads the `VITE_FIREBASE_*` values from `.env`, so a real `.env` must exist
 before syncing a build that is meant for the store.
 
-Google login is offered on the web only. The popup flow cannot complete inside
-the Android WebView; the app uses email and password and the guest session.
+Google login is switched off on every platform for now (decision 2026-12-23):
+the Google provider is disabled in the Firebase project, and a native sign-in
+for the Android app is planned. Sign-in uses email and password and the guest
+session. `GOOGLE_LOGIN_ENABLED` in `src/utils/platform.js` brings the button
+back on the web; the popup flow cannot complete inside the Android WebView, so
+the app keeps it hidden either way.
 
 ### Release bundle for Google Play
 

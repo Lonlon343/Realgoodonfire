@@ -54,17 +54,112 @@ export const normalizeProductImage = (value) => {
 };
 
 // ── Map OpenFoodFacts tags to one of the app categories ──
+// A tag ("en:soft-drinks") is split into words ("soft", "drinks") and compared
+// with whole keywords, never as a substring: "tea" must not hit "steaks".
+// English and German tags name the product type in their last word ("water-
+// biscuits" are biscuits, "erfrischungsgetränke" are drinks), so only that head
+// word counts there; for other languages every word counts. German heads also
+// match by word ending ("erfrischungsgetränke" ends in "getränke"). The first
+// category in this order with a match wins; no match -> default.
+const CATEGORY_MATCHERS = [
+  {
+    category: 'Getränke',
+    keywords: [
+      'beverage', 'beverages', 'drink', 'drinks', 'water', 'waters', 'juice', 'juices',
+      'soda', 'sodas', 'coffee', 'coffees', 'tea', 'teas', 'getränke', 'boisson', 'boissons',
+    ],
+    germanEndings: ['getränke', 'saft', 'säfte', 'wasser'],
+  },
+  {
+    category: 'Snacks',
+    keywords: [
+      'snack', 'snacks', 'chips', 'crisps', 'cracker', 'crackers', 'cookie', 'cookies',
+      'sweets', 'candy', 'candies', 'chocolate', 'chocolates', 'biscuit', 'biscuits',
+      'confectionery', 'confectioneries', 'süßwaren', 'confiserie', 'confiseries',
+    ],
+    germanEndings: ['süßwaren', 'schokolade', 'kekse', 'chips'],
+  },
+  {
+    category: 'Kühlware',
+    keywords: [
+      'dairy', 'dairies', 'milk', 'milks', 'milch', 'cheese', 'cheeses', 'käse',
+      'yogurt', 'yogurts', 'yoghurt', 'yoghurts', 'joghurt',
+      'meat', 'meats', 'fleisch', 'wurst', 'sausages',
+    ],
+    germanEndings: ['milchprodukte', 'milch', 'käse', 'joghurt', 'wurst', 'wurstwaren', 'fleisch'],
+  },
+];
+
+// Languages whose compound tags put the product type last.
+const HEAD_FINAL_LANGUAGES = new Set(['', 'en', 'de']);
+// Words that start a trailing qualifier: "salty-snacks-made-from-potato".
+const QUALIFIER_WORDS = new Set(['made', 'with', 'from', 'for', 'in', 'of']);
+
+// Language (without ":", '' if none) and lowercase words of one tag.
+const parseTag = (tag) => {
+  if (typeof tag !== 'string') {
+    return { language: '', words: [] };
+  }
+
+  const value = tag.trim().toLowerCase();
+  const prefix = value.match(/^([a-z]{2,3}):/);
+
+  return {
+    language: prefix ? prefix[1] : '',
+    words: value.slice(prefix ? prefix[0].length : 0).split(/[-\s]+/).filter(Boolean),
+  };
+};
+
+// Head words: the last word before a qualifier, for each part around "and"
+// ("meats-and-their-products" -> "meats", "products").
+const headWords = (words) => {
+  const heads = [];
+  let part = [];
+
+  const closePart = () => {
+    const cut = part.findIndex((word) => QUALIFIER_WORDS.has(word));
+    const kept = cut === -1 ? part : part.slice(0, cut);
+    if (kept.length > 0) heads.push(kept[kept.length - 1]);
+    part = [];
+  };
+
+  words.forEach((word) => {
+    if (word === 'and') {
+      closePart();
+    } else {
+      part.push(word);
+    }
+  });
+  closePart();
+
+  return heads;
+};
+
+// Umbrella tags that mix food and drink ("plant-based-foods-and-beverages",
+// "vegetable-based-foods-and-beverages") say nothing about the product type.
+const isMixedUmbrellaTag = (words) => words.includes('foods') && words.includes('beverages');
+
+const matchesCategory = ({ keywords, germanEndings }, { language, word }) => (
+  keywords.includes(word)
+  || (language === 'de' && germanEndings.some((ending) => word.endsWith(ending)))
+);
+
 export function mapCategory(offTags = []) {
-  const joined = offTags.map((t) => t.toLowerCase()).join(' ');
+  const candidates = [];
 
-  const matchers = [
-    { category: 'Getränke', keywords: ['beverage', 'drink', 'water', 'juice', 'soda', 'coffee', 'tea', 'getränke', 'boisson'] },
-    { category: 'Snacks', keywords: ['snack', 'chip', 'cracker', 'cookie', 'sweet', 'candy', 'chocolate', 'biscuit', 'süßware', 'confiserie'] },
-    { category: 'Kühlware', keywords: ['dairy', 'milk', 'milch', 'cheese', 'käse', 'yogurt', 'joghurt', 'fresh', 'refrigerat', 'kühl', 'meat', 'fleisch', 'wurst'] },
-  ];
+  (Array.isArray(offTags) ? offTags : []).forEach((tag) => {
+    const { language, words } = parseTag(tag);
 
-  for (const { category, keywords } of matchers) {
-    if (keywords.some((kw) => joined.includes(kw))) return category;
+    if (isMixedUmbrellaTag(words)) {
+      return;
+    }
+
+    const counted = HEAD_FINAL_LANGUAGES.has(language) ? headWords(words) : words;
+    counted.forEach((word) => candidates.push({ language, word }));
+  });
+
+  for (const matcher of CATEGORY_MATCHERS) {
+    if (candidates.some((candidate) => matchesCategory(matcher, candidate))) return matcher.category;
   }
 
   return DEFAULT_PRODUCT_CATEGORY;
@@ -112,8 +207,13 @@ export const buildProductCreatePayload = (product, createdAt) => ({
   averageRating: 0,
 });
 
+// Running average at full float precision. It is never rounded before storing:
+// a rounded value fed back into the next step drifts and finally freezes (after
+// ~100 reviews one more review no longer moves a one-decimal value). The views
+// round for display only (toFixed(1)). Same formula as averageIsValid in
+// firestore.rules, so the stored value matches the rules' recomputation.
 export const computeNextAverageRating = (currentAverage, currentCount, rating) => (
-  Math.round((((currentAverage * currentCount) + rating) / (currentCount + 1)) * 10) / 10
+  ((currentAverage * currentCount) + rating) / (currentCount + 1)
 );
 
 export const buildReviewPayload = (review, authUser, parsedPrice, createdAt) => ({

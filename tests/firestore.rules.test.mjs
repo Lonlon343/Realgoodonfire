@@ -266,7 +266,7 @@ describe('R3 match score clamp parity', () => {
 });
 
 // ───────────────────────────── R4 products ───────────────────────────────
-describe('R4 product create and descriptive updates', () => {
+describe('R4 product create; descriptive fields are never updated', () => {
   it('R4 anonymous create of a scanned product is allowed (createProductIfMissing)', async () => {
     const result = await assertSucceeds(createProductIfMissing(anonDb(), scannedProduct()));
     assert.equal(result.created, true);
@@ -334,9 +334,9 @@ describe('R4 product create and descriptive updates', () => {
     await assertFails(updateDoc(doc(anonDb(), 'products', PRODUCT_ID), { reviewCount: 0 }));
   });
 
-  it('R4 real account descriptive update with a valid image is allowed', async () => {
+  it('R4 real account descriptive update with a valid image is denied', async () => {
     await seedProduct();
-    await assertSucceeds(updateDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), {
+    await assertFails(updateDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), {
       name: 'Hafer Drink Barista',
       nameLower: 'hafer drink barista',
       image: 'https://static.openfoodfacts.org/images/products/400/604/000/0013/front_de.4.400.jpg',
@@ -350,12 +350,94 @@ describe('R4 product create and descriptive updates', () => {
     }));
   });
 
-  it('R4 real account name update on a legacy product with a foreign image is allowed', async () => {
+  it('R4 real account name update on a legacy product with a foreign image is denied', async () => {
     await seedProduct(PRODUCT_ID, { image: LEGACY_IMAGE });
-    await assertSucceeds(updateDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), {
-      name: 'Hafer Drink',
-      nameLower: 'hafer drink',
+    // A different name: writing the stored value again is an empty diff, which
+    // changes nothing and is not a rename.
+    await assertFails(updateDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), {
+      name: 'Hafer Drink Neu',
+      nameLower: 'hafer drink neu',
     }));
+  });
+
+  it("R4 real account cannot rename someone else's product (name only)", async () => {
+    await seedProduct(PRODUCT_ID, { reviewCount: 3, averageRating: 4.3 });
+    await assertFails(updateDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), { name: 'Gekapert' }));
+    assert.equal((await readAsAdmin(`products/${PRODUCT_ID}`)).name, 'Hafer Drink');
+  });
+
+  it("R4 real account cannot change the image of someone else's product", async () => {
+    await seedProduct();
+    await assertFails(updateDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), {
+      image: 'https://images.openfoodfacts.org/images/products/other/front_de.1.400.jpg',
+    }));
+    assert.equal((await readAsAdmin(`products/${PRODUCT_ID}`)).image, OFF_IMAGE);
+  });
+
+  it("R4 real account cannot change the category of someone else's product", async () => {
+    await seedProduct();
+    await assertFails(updateDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), { category: 'Snacks' }));
+    assert.equal((await readAsAdmin(`products/${PRODUCT_ID}`)).category, 'Getränke');
+  });
+
+  // Each descriptive field with a valid new value (the seed has other values).
+  const DESCRIPTIVE_CHANGES = {
+    name: 'Gekapert',
+    brand: 'Fremdmarke',
+    image: 'https://images.openfoodfacts.org/images/products/other/front_de.1.400.jpg',
+    nutriScore: 'e',
+    category: 'Snacks',
+    nameLower: 'gekapert',
+    brandLower: 'fremdmarke',
+  };
+
+  ['brand', 'nutriScore', 'nameLower', 'brandLower'].forEach((field) => {
+    it(`R4 real account cannot change ${field} of someone else's product`, async () => {
+      await seedProduct();
+      const before = (await readAsAdmin(`products/${PRODUCT_ID}`))[field];
+      assert.notEqual(before, DESCRIPTIVE_CHANGES[field]);
+      await assertFails(updateDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), { [field]: DESCRIPTIVE_CHANGES[field] }));
+      assert.equal((await readAsAdmin(`products/${PRODUCT_ID}`))[field], before);
+    });
+  });
+
+  it('R4 real account cannot smuggle any descriptive field into a price merge', async () => {
+    await seedProduct();
+    const db = realDb('user-a');
+
+    for (const [field, value] of Object.entries(DESCRIPTIVE_CHANGES)) {
+      await assertFails(setDoc(doc(db, 'products', PRODUCT_ID), { price: 2.49, [field]: value }, { merge: true }));
+    }
+
+    // Control: the same merge without a descriptive field is accepted.
+    await assertSucceeds(setDoc(doc(db, 'products', PRODUCT_ID), { price: 2.49 }, { merge: true }));
+  });
+
+  it('R4 real account cannot smuggle any descriptive field into a valid stats transaction', async () => {
+    await seedProduct(PRODUCT_ID, { reviewCount: 2, averageRating: 4.5 });
+    const db = realDb('user-b');
+    const statsBatch = (extra) => {
+      const reviewRef = doc(collection(db, 'reviews'));
+      const batch = writeBatch(db);
+      batch.set(reviewRef, buildReviewPayload(reviewInput({ rating: 3 }), authUserFor('user-b'), null, serverTimestamp()));
+      batch.update(doc(db, 'products', PRODUCT_ID), {
+        reviewCount: 3,
+        averageRating: 4,
+        lastReviewId: reviewRef.id,
+        ...extra,
+      });
+      return batch.commit();
+    };
+
+    for (const [field, value] of Object.entries(DESCRIPTIVE_CHANGES)) {
+      await assertFails(statsBatch({ [field]: value }));
+    }
+
+    // Control: the same review plus stats without a descriptive field is accepted.
+    await assertSucceeds(statsBatch({}));
+    const stored = await readAsAdmin(`products/${PRODUCT_ID}`);
+    assert.equal(stored.reviewCount, 3);
+    assert.equal(stored.name, 'Hafer Drink');
   });
 
   it('R4 real-account stats update on a legacy product with a foreign image is allowed', async () => {
@@ -482,6 +564,29 @@ describe('R5 review and product stats in one transaction', () => {
       transaction.update(doc(db, 'products', PRODUCT_ID), {
         reviewCount: 3,
         averageRating: 5,
+        lastReviewId: reviewRef.id,
+      });
+    }));
+  });
+
+  it('R5 unrounded average is accepted and stored at full precision', async () => {
+    await seedProduct(PRODUCT_ID, { reviewCount: 2, averageRating: 4.5 });
+    await assertSucceeds(writeReviewWithStats(realDb('user-b'), reviewInput({ rating: 4 }), authUserFor('user-b'), null));
+    const stored = await readAsAdmin(`products/${PRODUCT_ID}`);
+    assert.equal(stored.reviewCount, 3);
+    assert.equal(stored.averageRating, 13 / 3);
+  });
+
+  it('R5 average 0.2 off the recomputed value is denied', async () => {
+    await seedProduct(PRODUCT_ID, { reviewCount: 2, averageRating: 4.5 });
+    const db = realDb('user-b');
+    const reviewRef = doc(collection(db, 'reviews'));
+    await assertFails(runTransaction(db, async (transaction) => {
+      await transaction.get(doc(db, 'products', PRODUCT_ID));
+      transaction.set(reviewRef, buildReviewPayload(reviewInput({ rating: 4 }), authUserFor('user-b'), null, serverTimestamp()));
+      transaction.update(doc(db, 'products', PRODUCT_ID), {
+        reviewCount: 3,
+        averageRating: (13 / 3) + 0.2,
         lastReviewId: reviewRef.id,
       });
     }));

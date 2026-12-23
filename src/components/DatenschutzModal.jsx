@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { AccountDeletionContent, CommunityRulesContent, LegalContent } from './LegalContent';
 import { LEGAL_PAGES, LEGAL_PAGE_HEADINGS } from '../utils/legalRoutes';
+import { useBackHandler } from '../utils/useBackHandler';
 
 // In-app overlay of the legal texts. Linked pages (account deletion, community
 // rules, privacy) open inside the overlay (state, no navigation): the native
@@ -10,8 +11,6 @@ import { LEGAL_PAGES, LEGAL_PAGE_HEADINGS } from '../utils/legalRoutes';
 export const DatenschutzModal = ({ isOpen, onClose, initialPage = LEGAL_PAGES.privacy }) => {
   const [linkedPage, setLinkedPage] = useState(null);
   const scrollRef = useRef(null);
-
-  if (!isOpen) return null;
 
   const page = linkedPage ?? initialPage;
 
@@ -32,6 +31,11 @@ export const DatenschutzModal = ({ isOpen, onClose, initialPage = LEGAL_PAGES.pr
     }
     onClose();
   };
+
+  // Back behaves like the "Zurück" button: linked page first, then close.
+  useBackHandler(isOpen, handleBack);
+
+  if (!isOpen) return null;
 
   const renderContent = () => {
     switch (page) {
@@ -58,7 +62,7 @@ export const DatenschutzModal = ({ isOpen, onClose, initialPage = LEGAL_PAGES.pr
       aria-labelledby="legal-title"
     >
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-realbg/90 backdrop-blur-md border-b border-slate-200/60 px-5 py-4">
+      <div className="sticky top-0 z-10 bg-realbg/90 backdrop-blur-md border-b border-slate-200/60 px-5 pt-safe-4 pb-4">
         <button
           type="button"
           onClick={handleBack}
@@ -77,7 +81,7 @@ export const DatenschutzModal = ({ isOpen, onClose, initialPage = LEGAL_PAGES.pr
       </div>
 
       {/* Content */}
-      <div className="px-5 py-6 pb-24 max-w-2xl mx-auto space-y-8">
+      <div className="px-5 py-6 pb-safe-24 max-w-2xl mx-auto space-y-8">
         {renderContent()}
       </div>
     </div>

@@ -131,7 +131,7 @@ export const AuthProvider = ({ children }) => {
     setAuthNotice(null);
 
     if (!isGoogleLoginAvailable()) {
-      setAuthError('Die Anmeldung mit Google gibt es in der App noch nicht. Bitte nutze E-Mail und Passwort.');
+      setAuthError('Die Anmeldung mit Google ist zurzeit nicht verfügbar. Bitte nutze E-Mail und Passwort.');
       return false;
     }
 

@@ -32,16 +32,23 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
   const [submitError, setSubmitError] = useState('');
   const [isDupeModalOpen, setIsDupeModalOpen] = useState(false);
   const redirectTimeoutRef = useRef(null);
+  // A save that finishes after the user left this tab (tab bar or back button)
+  // must not schedule the redirect any more; it would pull the user back.
+  const isMountedRef = useRef(false);
 
-  useEffect(() => () => {
-    if (redirectTimeoutRef.current) {
-      clearTimeout(redirectTimeoutRef.current);
-    }
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (redirectTimeoutRef.current) {
+        clearTimeout(redirectTimeoutRef.current);
+      }
+    };
   }, []);
 
   if (!currentProduct) {
     return (
-      <div className="pb-24 px-4 py-8">
+      <div className="pb-24 px-4 pt-safe-8">
         <div className="text-center">
           <p className="text-red-600 font-bold mb-4">❌ Kein Produkt ausgewählt</p>
           <button
@@ -101,6 +108,8 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
       };
 
       await addReview(review, currentUser);
+
+      if (!isMountedRef.current) return;
 
       setSuccess(true);
       setRating(0);
@@ -162,7 +171,7 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
   return (
     <div className="pb-24">
       {/* Header */}
-      <div className="bg-gradient-to-b from-brand-soft to-white px-4 py-6 border-b">
+      <div className="bg-gradient-to-b from-brand-soft to-white px-4 pt-safe-6 pb-6 border-b">
         <button
           type="button"
           onClick={() => onTabChange('scanner')}

@@ -153,7 +153,7 @@ export const ProfileView = () => {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-realbg px-5 py-10 pb-32 flex items-center justify-center" role="status" aria-label="Profil wird geladen">
+      <div className="min-h-screen bg-realbg px-5 pt-safe-10 pb-32 flex items-center justify-center" role="status" aria-label="Profil wird geladen">
         <Loader2 size={32} className="animate-spin text-accent-mid" />
       </div>
     );
@@ -161,7 +161,7 @@ export const ProfileView = () => {
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-realbg px-5 py-10 pb-32 flex items-center justify-center">
+      <div className="min-h-screen bg-realbg px-5 pt-safe-10 pb-32 flex items-center justify-center">
         <div className="w-full max-w-sm rounded-squircle bg-white p-8 text-center shadow-xl border border-slate-100">
           <span className="text-5xl block mb-4">🍔</span>
           <h1 className="text-2xl font-black text-brand-strong tracking-tight mb-2" style={{ fontFamily: 'Poppins, sans-serif' }}>
@@ -190,7 +190,7 @@ export const ProfileView = () => {
   }
 
   return (
-    <div className="min-h-screen bg-realbg px-5 pt-8 pb-32">
+    <div className="min-h-screen bg-realbg px-5 pt-safe-8 pb-32">
       <div className="mx-auto max-w-md">
 
         {/* Avatar + Name */}

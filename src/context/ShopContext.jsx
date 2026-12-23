@@ -27,6 +27,7 @@ import {
   getDupeDocId,
   normalizeBarcode,
 } from '../services/payloads';
+import { fetchOpenFoodFactsProduct, withTimeout } from '../services/openFoodFacts';
 import {
   createProductIfMissing,
   writeDupeLink,
@@ -51,9 +52,10 @@ import { useAuth } from './useAuth';
 
 const ShopContext = createContext();
 const TOP_DUPES_LIMIT = 5;
+// Upper bound for the best-effort product write after a scan, so the scanner's
+// loading state ends even when Auth or Firestore stall (lookup 10 s + this).
+const PRODUCT_WRITE_TIMEOUT_MS = 8000;
 const USER_REVIEWS_LIMIT = 100;
-const OPEN_FOOD_FACTS_FIELDS = 'code,product_name,brands,image_front_url,nutriscore_grade,categories_tags';
-
 // The scanner may create a product from an anonymous session. Waits for the
 // auth state and signs in anonymously once if needed; false = skip the write.
 const ensureSignedInForProductWrite = async () => {
@@ -368,33 +370,32 @@ export const ShopProvider = ({ children }) => {
     }
   }, [getRecentReviews]);
 
-  // Action: Fetch data from OpenFoodFacts
+  // Action: Fetch data from OpenFoodFacts. Lookup errors carry `error.code`
+  // ('not-found' | 'network' | 'timeout'), see services/openFoodFacts.js.
   const fetchProductByBarcode = async (rawBarcode) => {
     try {
       const barcode = normalizeBarcode(rawBarcode);
-      const response = await fetch(
-        `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}?fields=${OPEN_FOOD_FACTS_FIELDS}`
-      );
-
-      if (!response.ok) {
-        throw new Error('Netzwerk-Antwort war nicht ok');
-      }
-
-      const data = await response.json();
-
-      if (data.status !== 1 || !data.product) {
-        throw new Error(`Produkt mit Barcode ${barcode} nicht gefunden`);
-      }
-
-      const productData = buildProductFromOpenFoodFacts(data.product, barcode);
+      const offProduct = await fetchOpenFoodFactsProduct(barcode);
+      const productData = buildProductFromOpenFoodFacts(offProduct, barcode);
       let resolvedProductData = productData;
 
       // Create the product document only when it is missing; an existing
       // document is never rewritten by a scan. If no session is available the
       // write is skipped: the review transaction can create the product later.
+      // After PRODUCT_WRITE_TIMEOUT_MS the scan goes on without the stored
+      // counters; a write still in flight may finish in the background.
       try {
-        if (await ensureSignedInForProductWrite()) {
-          const { data: storedData } = await createProductIfMissing(db, productData);
+        const write = await withTimeout((async () => {
+          if (!(await ensureSignedInForProductWrite())) {
+            return { written: false };
+          }
+
+          const { data } = await createProductIfMissing(db, productData);
+          return { written: true, data };
+        })(), PRODUCT_WRITE_TIMEOUT_MS);
+
+        if (write.written) {
+          const storedData = write.data;
           const storedPrice = getPersistablePrice(storedData?.price);
 
           resolvedProductData = {

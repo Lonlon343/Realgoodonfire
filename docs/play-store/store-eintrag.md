@@ -41,9 +41,9 @@ Verpackung.
 | --- | --- |
 | App-Kategorie | Shopping (Alternative: Essen & Trinken) |
 | Kontakt-E-Mail | noch festzulegen (wird öffentlich angezeigt) |
-| Datenschutzerklärung | `https://<domain>/datenschutz` |
-| Kontolöschung | `https://<domain>/konto-loeschen` |
-| Nutzungsregeln | `https://<domain>/nutzungsregeln` |
+| Datenschutzerklärung | `https://realgoodonfire.vercel.app/datenschutz` |
+| Kontolöschung | `https://realgoodonfire.vercel.app/konto-loeschen` |
+| Nutzungsregeln | `https://realgoodonfire.vercel.app/nutzungsregeln` |
 | Werbung | Nein |
 | In-App-Käufe | Nein |
 

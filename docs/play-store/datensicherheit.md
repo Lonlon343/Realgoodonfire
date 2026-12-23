@@ -1,7 +1,7 @@
 # Play Store: Formulare in der Play Console (Entwurf)
 
 Antwortvorschläge, abgeleitet aus dem Code und der Datenschutzerklärung der App
-(Stand Branch `feat/android-release`). Vor dem Absenden gegen die aktuelle
+(Stand `main`, 2026-12-23). Vor dem Absenden gegen die aktuelle
 Fassung der Formulare prüfen; die Formulare ändern sich.
 
 ## Datensicherheit
@@ -44,7 +44,7 @@ ist vor dem Absenden zu klären (offener Punkt).
 
 | Frage | Antwort |
 | --- | --- |
-| Zielaltersgruppe | 18+ empfohlen (hält die App aus den Regeln für Kinder-Apps heraus); 16+ ist zu prüfen |
+| Zielaltersgruppe | 16–17 und 18+. Das Mindestalter der App ist 16 (Entscheid Leon Hartling 2026-12-23; Häkchen bei der Registrierung und Nutzungsregeln). Beide Angaben müssen übereinstimmen: wird das Mindestalter geändert, hier mitziehen und umgekehrt. |
 | Spricht die App Kinder an? | Nein |
 
 ## Weitere Erklärungen
