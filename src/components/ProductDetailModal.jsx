@@ -11,6 +11,8 @@ import { canHideReviewAuthor } from '../utils/hiddenUsers';
 import { Avatar } from './Avatar';
 import { useBackHandler } from '../utils/useBackHandler';
 
+const OPEN_FOOD_FACTS_URL = 'https://world.openfoodfacts.org';
+
 export const ProductDetailModal = ({
   isOpen,
   product,
@@ -311,6 +313,22 @@ export const ProductDetailModal = ({
                 ) : null}
               </div>
             )}
+
+            {/* Attribution required by the Open Food Facts terms of use (licence + link).
+                target=_blank: new tab on the web; in the Android app Capacitor hands any
+                foreign-host navigation to the system browser, so the app is not left. */}
+            <p className="mt-8 text-center text-xs text-slate-500">
+              Produktdaten und Bilder:{' '}
+              <a
+                href={OPEN_FOOD_FACTS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 hover:text-slate-700"
+              >
+                Open Food Facts
+              </a>{' '}
+              (ODbL, Bilder CC BY-SA)
+            </p>
           </div>
         </div>
 

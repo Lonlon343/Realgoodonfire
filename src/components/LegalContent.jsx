@@ -167,6 +167,20 @@ export const LegalContent = ({ onOpenAccountDeletion, onOpenCommunityRules }) =>
           Produktbilder werden ebenfalls von den Servern von Open Food Facts geladen.
           Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
         </p>
+        <p>
+          Die Datenbank von Open Food Facts steht unter der Open Database License, einzelne
+          Inhalte der Datenbank unter der Database Contents License und die Produktbilder unter
+          der Lizenz Creative Commons Attribution ShareAlike. Mehr dazu unter{' '}
+          <a
+            href="https://world.openfoodfacts.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={linkClassName}
+          >
+            world.openfoodfacts.org
+          </a>
+          .
+        </p>
       </Section>
 
       <Section title="8. Profilbilder">
