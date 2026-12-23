@@ -46,13 +46,23 @@ function App() {
         setActiveTab('home');
         return;
       }
-      CapacitorApp.minimizeApp();
+      // Should the plugin refuse, finishing the activity still lets the user out.
+      CapacitorApp.minimizeApp()
+        .catch((error) => {
+          console.warn('minimizeApp failed, finishing the activity instead:', error);
+          return CapacitorApp.exitApp();
+        })
+        .catch((error) => console.error('Leaving the app with back failed:', error));
     }).then((listenerHandle) => {
       if (isCancelled) {
         listenerHandle.remove();
       } else {
         handle = listenerHandle;
       }
+    }).catch((error) => {
+      // Without the listener the plugin's own handler does nothing at the root;
+      // log it so a broken plugin install shows up in logcat.
+      console.error('Back button listener could not be registered:', error);
     });
 
     return () => {
