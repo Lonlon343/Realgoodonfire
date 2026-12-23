@@ -27,6 +27,7 @@ import {
   getDupeDocId,
   normalizeBarcode,
 } from '../services/payloads';
+import { fetchOpenFoodFactsProduct } from '../services/openFoodFacts';
 import {
   createProductIfMissing,
   writeDupeLink,
@@ -52,8 +53,6 @@ import { useAuth } from './useAuth';
 const ShopContext = createContext();
 const TOP_DUPES_LIMIT = 5;
 const USER_REVIEWS_LIMIT = 100;
-const OPEN_FOOD_FACTS_FIELDS = 'code,product_name,brands,image_front_url,nutriscore_grade,categories_tags';
-
 // The scanner may create a product from an anonymous session. Waits for the
 // auth state and signs in anonymously once if needed; false = skip the write.
 const ensureSignedInForProductWrite = async () => {
@@ -368,25 +367,13 @@ export const ShopProvider = ({ children }) => {
     }
   }, [getRecentReviews]);
 
-  // Action: Fetch data from OpenFoodFacts
+  // Action: Fetch data from OpenFoodFacts. Lookup errors carry `error.code`
+  // ('not-found' | 'network' | 'timeout'), see services/openFoodFacts.js.
   const fetchProductByBarcode = async (rawBarcode) => {
     try {
       const barcode = normalizeBarcode(rawBarcode);
-      const response = await fetch(
-        `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}?fields=${OPEN_FOOD_FACTS_FIELDS}`
-      );
-
-      if (!response.ok) {
-        throw new Error('Netzwerk-Antwort war nicht ok');
-      }
-
-      const data = await response.json();
-
-      if (data.status !== 1 || !data.product) {
-        throw new Error(`Produkt mit Barcode ${barcode} nicht gefunden`);
-      }
-
-      const productData = buildProductFromOpenFoodFacts(data.product, barcode);
+      const offProduct = await fetchOpenFoodFactsProduct(barcode);
+      const productData = buildProductFromOpenFoodFacts(offProduct, barcode);
       let resolvedProductData = productData;
 
       // Create the product document only when it is missing; an existing

@@ -3,6 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Scanner } from '@yudiel/react-qr-scanner';
 import { CameraOff, Check, Lightbulb, ScanBarcode, XCircle } from 'lucide-react';
 import { useShop } from '../context/useShop';
+import {
+  LOOKUP_ERROR_NETWORK,
+  LOOKUP_ERROR_NOT_FOUND,
+  LOOKUP_ERROR_TIMEOUT,
+} from '../services/openFoodFacts';
 
 // WICHTIG: Nur Lebensmittel-Codes scannen!
 const SCANNER_FORMATS = ['ean_13', 'ean_8'];
@@ -31,13 +36,18 @@ const isNetworkFailure = (error) => {
     && /fetch|network|load failed/i.test(error.message || '');
 };
 
-const getLookupErrorMessage = (error, code) => {
-  if (isNetworkFailure(error)) {
-    return 'Keine Verbindung. Prüfe deine Internetverbindung und versuche es erneut.';
+// Mapped by the machine-readable `error.code` of the lookup, never by text.
+const getLookupErrorMessage = (error) => {
+  if (error?.code === LOOKUP_ERROR_NOT_FOUND) {
+    return 'Dieses Produkt kennt Open Food Facts noch nicht. Du kannst es dort eintragen und danach hier scannen.';
   }
 
-  if (typeof error?.message === 'string' && error.message.includes('nicht gefunden')) {
-    return `Produkt ${code} wurde nicht gefunden.`;
+  if (error?.code === LOOKUP_ERROR_TIMEOUT) {
+    return 'Das dauert zu lange. Prüfe deine Verbindung und versuche es erneut.';
+  }
+
+  if (error?.code === LOOKUP_ERROR_NETWORK || isNetworkFailure(error)) {
+    return 'Keine Verbindung. Prüfe deine Internetverbindung und versuche es erneut.';
   }
 
   return 'Produkt nicht gefunden oder keine Verbindung.';
@@ -84,9 +94,9 @@ export const ScannerView = ({ onTabChange }) => {
         return;
       }
 
-      setErrorMsg(getLookupErrorMessage(null, code));
+      setErrorMsg(getLookupErrorMessage(null));
     } catch (error) {
-      setErrorMsg(getLookupErrorMessage(error, code));
+      setErrorMsg(getLookupErrorMessage(error));
     }
 
     lookupInFlightRef.current = false;
