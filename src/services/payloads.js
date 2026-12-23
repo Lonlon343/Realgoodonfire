@@ -199,7 +199,7 @@ const buildProductDescriptiveFields = (product) => {
   };
 };
 
-// First import of a scanned product (allowed for anonymous sessions).
+// First import of a scanned product (real accounts only, see firestore.rules).
 export const buildProductCreatePayload = (product, createdAt) => ({
   ...buildProductDescriptiveFields(product),
   createdAt,

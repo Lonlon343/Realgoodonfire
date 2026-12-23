@@ -20,7 +20,7 @@ Datenarten:
 | --- | --- | --- | --- | --- |
 | E-Mail-Adresse | Ja | Kontoverwaltung | optional (nur mit Konto) | Firebase Authentication |
 | Name | Ja | App-Funktionen, Kontoverwaltung | optional | Anzeigename, öffentlich an Bewertungen |
-| Nutzer-IDs | Ja | App-Funktionen, Betrugsschutz | Pflicht | anonyme Sitzung ab dem ersten Start |
+| Nutzer-IDs | Ja | App-Funktionen, Betrugsschutz | optional (nur mit Konto) | Firebase-Nutzerkennung des Kontos; ohne Konto legt die App keine Kennung an (seit dem Wegfall der anonymen Sitzung) |
 | Sonstige nutzergenerierte Inhalte | Ja | App-Funktionen | optional | Bewertungen, Dupes, Stimmen, Meldungen |
 | Fotos und Videos | Nein | – | – | Kamera nur zur Barcode-Erkennung auf dem Gerät, nichts wird gespeichert oder übertragen |
 | Standort | Nein | – | – | keine Standortberechtigung |
