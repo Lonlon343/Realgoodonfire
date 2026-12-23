@@ -32,11 +32,18 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
   const [submitError, setSubmitError] = useState('');
   const [isDupeModalOpen, setIsDupeModalOpen] = useState(false);
   const redirectTimeoutRef = useRef(null);
+  // A save that finishes after the user left this tab (tab bar or back button)
+  // must not schedule the redirect any more; it would pull the user back.
+  const isMountedRef = useRef(false);
 
-  useEffect(() => () => {
-    if (redirectTimeoutRef.current) {
-      clearTimeout(redirectTimeoutRef.current);
-    }
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (redirectTimeoutRef.current) {
+        clearTimeout(redirectTimeoutRef.current);
+      }
+    };
   }, []);
 
   if (!currentProduct) {
@@ -101,6 +108,8 @@ export const RatingView = ({ onTabChange, onReviewSubmitted }) => {
       };
 
       await addReview(review, currentUser);
+
+      if (!isMountedRef.current) return;
 
       setSuccess(true);
       setRating(0);
