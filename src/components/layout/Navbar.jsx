@@ -1,7 +1,10 @@
 
 import { Home, Flame, Users, User, ScanBarcode } from 'lucide-react';
+import { useAuth } from '../../context/useAuth';
+import { openScanner } from '../../utils/scannerAccess';
 
 export const Navbar = ({ activeTab, onTabChange }) => {
+  const { requireAuth } = useAuth();
   const leftTabs = [
     { id: 'home', label: 'Home', icon: Home },
     { id: 'hype', label: 'Hype', icon: Flame },
@@ -47,7 +50,7 @@ export const Navbar = ({ activeTab, onTabChange }) => {
             type="button"
             aria-label="Produkt scannen"
             aria-current={activeTab === 'scanner' ? 'page' : undefined}
-            onClick={() => onTabChange('scanner')}
+            onClick={() => openScanner(onTabChange, requireAuth)}
             className={`flex items-center justify-center w-14 h-14 btn-brand hover:-translate-y-1 hover:scale-105 animate-pulse-gentle squircle ${
               activeTab === 'scanner' ? 'ring-4 ring-brand-muted scale-105' : ''
             }`}

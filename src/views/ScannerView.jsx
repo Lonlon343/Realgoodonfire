@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Scanner } from '@yudiel/react-qr-scanner';
 import { CameraOff, Check, Lightbulb, ScanBarcode, XCircle } from 'lucide-react';
 import { useShop } from '../context/useShop';
+import { useAuth } from '../context/useAuth';
+import { SCANNER_ACCESS, getScannerAccess } from '../utils/scannerAccess';
 import {
   LOOKUP_ERROR_NETWORK,
   LOOKUP_ERROR_NOT_FOUND,
@@ -63,6 +65,11 @@ const getCameraErrorMessage = (error) => {
 
 export const ScannerView = ({ onTabChange }) => {
   const { fetchProductByBarcode, setCurrentProduct } = useShop();
+  const { currentUser, authLoading, setIsLoginModalOpen, clearAuthError } = useAuth();
+  // Second lock behind the entry points: without an account (or while the auth
+  // state loads) the camera is not started and no lookup runs.
+  const access = getScannerAccess({ currentUser, authLoading });
+  const isAllowed = access === SCANNER_ACCESS.ALLOWED;
   const [manualCode, setManualCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -78,7 +85,7 @@ export const ScannerView = ({ onTabChange }) => {
 
   const lookupProduct = async (code, { clearManualInput = false } = {}) => {
     // Ignore further scans while a lookup is running or the redirect is pending.
-    if (lookupInFlightRef.current) return;
+    if (!isAllowed || lookupInFlightRef.current) return;
 
     lookupInFlightRef.current = true;
     setIsLoading(true);
@@ -120,6 +127,7 @@ export const ScannerView = ({ onTabChange }) => {
 
   const handleManualSubmit = (e) => {
     e.preventDefault();
+    if (!isAllowed) return;
     const code = manualCode.trim();
     if (!code) return;
 
@@ -129,6 +137,11 @@ export const ScannerView = ({ onTabChange }) => {
     }
 
     lookupProduct(code, { clearManualInput: true });
+  };
+
+  const handleLoginClick = () => {
+    clearAuthError();
+    setIsLoginModalOpen(true);
   };
 
   return (
@@ -142,6 +155,20 @@ export const ScannerView = ({ onTabChange }) => {
       {/* Scanner View */}
       <div className="flex-1 flex flex-col items-center justify-center px-4 py-6">
         <div className="relative rounded-2xl overflow-hidden border-4 border-accent/70 shadow-2xl w-full max-w-sm aspect-square bg-black">
+          {access === SCANNER_ACCESS.LOCKED && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-black/80 px-6 text-center">
+              <ScanBarcode size={36} strokeWidth={1.8} className="text-brand" />
+              <p className="text-sm font-medium leading-relaxed text-white">Zum Scannen brauchst du ein Konto.</p>
+              <button
+                type="button"
+                onClick={handleLoginClick}
+                className="btn-brand rounded-xl px-5 py-3 text-sm font-bold"
+              >
+                Einloggen oder registrieren
+              </button>
+            </div>
+          )}
+
           {isLoading && (
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/70">
               <div className="animate-spin rounded-full h-16 w-16 border-4 border-accent border-t-transparent"></div>
@@ -155,14 +182,16 @@ export const ScannerView = ({ onTabChange }) => {
             </div>
           )}
 
-          <Scanner
-            onScan={handleScan}
-            formats={SCANNER_FORMATS}
-            components={SCANNER_COMPONENTS}
-            onError={handleScannerError}
-            paused={isLoading}
-            styles={SCANNER_STYLES}
-          />
+          {isAllowed && (
+            <Scanner
+              onScan={handleScan}
+              formats={SCANNER_FORMATS}
+              components={SCANNER_COMPONENTS}
+              onError={handleScannerError}
+              paused={isLoading}
+              styles={SCANNER_STYLES}
+            />
+          )}
         </div>
       </div>
 
@@ -188,11 +217,11 @@ export const ScannerView = ({ onTabChange }) => {
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
               className="flex-1 min-w-0 bg-white border-2 border-slate-200 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-accent-mid focus:ring-2 focus:ring-accent/30 transition-all"
-              disabled={isLoading}
+              disabled={isLoading || !isAllowed}
             />
             <button
               type="submit"
-              disabled={isLoading || !manualCode.trim()}
+              disabled={isLoading || !isAllowed || !manualCode.trim()}
               className="btn-brand font-bold py-3 px-5 rounded-xl disabled:cursor-not-allowed"
             >
               {isLoading ? '…' : 'Suchen'}
