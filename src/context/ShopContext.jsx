@@ -27,7 +27,7 @@ import {
   getDupeDocId,
   normalizeBarcode,
 } from '../services/payloads';
-import { fetchOpenFoodFactsProduct } from '../services/openFoodFacts';
+import { fetchOpenFoodFactsProduct, withTimeout } from '../services/openFoodFacts';
 import {
   createProductIfMissing,
   writeDupeLink,
@@ -52,6 +52,9 @@ import { useAuth } from './useAuth';
 
 const ShopContext = createContext();
 const TOP_DUPES_LIMIT = 5;
+// Upper bound for the best-effort product write after a scan, so the scanner's
+// loading state ends even when Auth or Firestore stall (lookup 10 s + this).
+const PRODUCT_WRITE_TIMEOUT_MS = 8000;
 const USER_REVIEWS_LIMIT = 100;
 // The scanner may create a product from an anonymous session. Waits for the
 // auth state and signs in anonymously once if needed; false = skip the write.
@@ -379,9 +382,20 @@ export const ShopProvider = ({ children }) => {
       // Create the product document only when it is missing; an existing
       // document is never rewritten by a scan. If no session is available the
       // write is skipped: the review transaction can create the product later.
+      // After PRODUCT_WRITE_TIMEOUT_MS the scan goes on without the stored
+      // counters; a write still in flight may finish in the background.
       try {
-        if (await ensureSignedInForProductWrite()) {
-          const { data: storedData } = await createProductIfMissing(db, productData);
+        const write = await withTimeout((async () => {
+          if (!(await ensureSignedInForProductWrite())) {
+            return { written: false };
+          }
+
+          const { data } = await createProductIfMissing(db, productData);
+          return { written: true, data };
+        })(), PRODUCT_WRITE_TIMEOUT_MS);
+
+        if (write.written) {
+          const storedData = write.data;
           const storedPrice = getPersistablePrice(storedData?.price);
 
           resolvedProductData = {

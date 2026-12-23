@@ -9,6 +9,7 @@ import {
   ProductLookupError,
   buildOpenFoodFactsUrl,
   fetchOpenFoodFactsProduct,
+  withTimeout,
 } from '../../src/services/openFoodFacts.js';
 
 const BARCODE = '8076800195057';
@@ -163,5 +164,27 @@ describe('fetchOpenFoodFactsProduct', () => {
       assert.equal(timers.cleared.length, 1);
       assert.equal(timers.active.size, 0);
     }
+  });
+});
+
+describe('withTimeout (bound for the product write after a scan)', () => {
+  it('returns the value of a promise that settles in time and clears its timer', async () => {
+    const timers = trackedTimers();
+    assert.equal(await withTimeout(Promise.resolve('ok'), 1000, timers), 'ok');
+    assert.equal(timers.cleared.length, 1);
+    assert.equal(timers.active.size, 0);
+  });
+
+  it('passes a rejection through unchanged', async () => {
+    const failure = new Error('permission-denied');
+    await assert.rejects(withTimeout(Promise.reject(failure), 1000), (error) => error === failure);
+  });
+
+  it('rejects with timeout when the promise never settles', async () => {
+    const timers = trackedTimers();
+    const started = Date.now();
+    await expectLookupError(withTimeout(new Promise(() => {}), 30, timers), LOOKUP_ERROR_TIMEOUT);
+    assert.ok(Date.now() - started < 2000);
+    assert.equal(timers.active.size, 0);
   });
 });

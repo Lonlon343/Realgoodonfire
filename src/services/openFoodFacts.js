@@ -20,6 +20,27 @@ export class ProductLookupError extends Error {
   }
 }
 
+// Waits at most `timeoutMs` for `promise`. Rejects with a 'timeout'
+// ProductLookupError when the time is up; the timer is always cleared. The
+// promise itself is not cancelled and may still settle later.
+export async function withTimeout(promise, timeoutMs, {
+  setTimer = globalThis.setTimeout,
+  clearTimer = globalThis.clearTimeout,
+} = {}) {
+  let timerId = null;
+  const timeout = new Promise((_, reject) => {
+    timerId = setTimer(() => {
+      reject(new ProductLookupError(LOOKUP_ERROR_TIMEOUT, `Keine Antwort nach ${timeoutMs} ms`));
+    }, timeoutMs);
+  });
+
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    clearTimer(timerId);
+  }
+}
+
 export const buildOpenFoodFactsUrl = (barcode) => (
   `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}?fields=${OPEN_FOOD_FACTS_FIELDS}`
 );
