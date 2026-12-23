@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeftRight, Binoculars, Search, X } from 'lucide-react';
 import { useShop } from '../context/useShop';
 import { useAuth } from '../context/useAuth';
@@ -41,6 +41,9 @@ export const DupeSuggestModal = ({
   const [missingOriginalPriceError, setMissingOriginalPriceError] = useState('');
   const [submittedDupe, setSubmittedDupe] = useState(null);
   const [swapped, setSwapped] = useState(false);
+  // Counts open/close changes. A save that settles after the dialog was closed
+  // (back button while offline) must not show its result in a dialog opened since.
+  const saveRunRef = useRef(0);
 
   const resetState = useCallback(() => {
     setQuery('');
@@ -56,6 +59,8 @@ export const DupeSuggestModal = ({
   }, []);
 
   useEffect(() => {
+    saveRunRef.current += 1;
+
     if (!isOpen) {
       resetState();
     }
@@ -107,10 +112,10 @@ export const DupeSuggestModal = ({
     setMissingOriginalPriceError('');
   }, [selectedOriginal?.id, swapped]);
 
-  // Same rule as the close button: no closing while the dupe is being saved.
-  useBackHandler(isOpen && Boolean(dupeProduct), () => {
-    if (!isSubmitting) onClose?.();
-  });
+  // Unlike the close button, back also closes while saving: offline, the
+  // Firestore batch does not settle, and back must never be a dead end. The
+  // write itself cannot be cancelled and still goes out once the app is online.
+  useBackHandler(isOpen && Boolean(dupeProduct), onClose);
 
   if (!isOpen || !dupeProduct) {
     return null;
@@ -163,6 +168,8 @@ export const DupeSuggestModal = ({
       }
     }
 
+    const run = saveRunRef.current;
+    const isCurrentRun = () => saveRunRef.current === run;
     setIsSubmitting(true);
     setError('');
 
@@ -174,17 +181,19 @@ export const DupeSuggestModal = ({
           : parsePriceValue(missingOriginalPrice),
       };
       const createdDupe = await createDupeLink(originalProductForLink, dupeInRole);
-      setSubmittedDupe(createdDupe);
       onSuccess?.(createdDupe);
+      if (isCurrentRun()) setSubmittedDupe(createdDupe);
     } catch (submitError) {
       console.error('Fehler beim Eintragen des Dupes:', submitError);
-      setError(getUserFacingErrorMessage(
-        submitError,
-        'Der Dupe konnte nicht gespeichert werden. Bitte versuche es erneut.',
-        'Bitte melde dich an, um einen Dupe einzutragen.'
-      ));
+      if (isCurrentRun()) {
+        setError(getUserFacingErrorMessage(
+          submitError,
+          'Der Dupe konnte nicht gespeichert werden. Bitte versuche es erneut.',
+          'Bitte melde dich an, um einen Dupe einzutragen.'
+        ));
+      }
     } finally {
-      setIsSubmitting(false);
+      if (isCurrentRun()) setIsSubmitting(false);
     }
   };
 

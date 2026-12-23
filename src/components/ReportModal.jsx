@@ -23,6 +23,10 @@ export const ReportModal = ({ isOpen, reviewId, onClose, onReported }) => {
   // Parents pass an inline onClose; reading it through a ref keeps a parent
   // re-render from resetting the form or re-binding the key listener.
   const onCloseRef = useRef(onClose);
+  // Counts open/close/target changes. A send that settles after the dialog was
+  // closed (back button while offline) must not close or reset a dialog that
+  // was opened since; it only reports the result to the parent.
+  const sendRunRef = useRef(0);
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -30,6 +34,8 @@ export const ReportModal = ({ isOpen, reviewId, onClose, onReported }) => {
 
   // Reset the form only when the dialog opens or targets another review.
   useEffect(() => {
+    sendRunRef.current += 1;
+
     if (!isOpen) {
       return;
     }
@@ -57,10 +63,10 @@ export const ReportModal = ({ isOpen, reviewId, onClose, onReported }) => {
     };
   }, [isOpen, isSubmitting]);
 
-  // Same rule as Escape and the close button: no closing while sending.
-  useBackHandler(isOpen && Boolean(reviewId), () => {
-    if (!isSubmitting) onClose?.();
-  });
+  // Unlike Escape and the close button, back also closes while sending: offline,
+  // Firestore's addDoc does not settle, and back must never be a dead end. The
+  // write itself cannot be cancelled and still goes out once the app is online.
+  useBackHandler(isOpen && Boolean(reviewId), onClose);
 
   if (!isOpen || !reviewId) {
     return null;
@@ -87,18 +93,22 @@ export const ReportModal = ({ isOpen, reviewId, onClose, onReported }) => {
       return;
     }
 
+    const run = sendRunRef.current;
+    const isCurrentRun = () => sendRunRef.current === run;
     setIsSubmitting(true);
     setErrorMessage('');
 
     try {
       await reportReview(reviewId, currentUser.uid, selectedReason, details);
       onReported?.(reviewId);
-      onClose?.();
+      if (isCurrentRun()) onClose?.();
     } catch (error) {
       console.error('Fehler beim Senden der Meldung:', error);
-      setErrorMessage('Die Meldung konnte nicht gesendet werden. Bitte versuche es erneut.');
+      if (isCurrentRun()) {
+        setErrorMessage('Die Meldung konnte nicht gesendet werden. Bitte versuche es erneut.');
+      }
     } finally {
-      setIsSubmitting(false);
+      if (isCurrentRun()) setIsSubmitting(false);
     }
   };
 
