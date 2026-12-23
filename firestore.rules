@@ -242,17 +242,6 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys();
     }
 
-    // Descriptive refresh (real accounts only): descriptive fields only, never
-    // counters or price. The image is validated only when it changes, so legacy
-    // products with other image values stay editable.
-    function isProductScanUpdate() {
-      return productAffectedKeys().hasOnly([
-        'name', 'brand', 'image', 'nutriScore', 'category', 'nameLower', 'brandLower'
-      ])
-      && productDescriptiveFieldsAreValid(request.resource.data)
-      && (!productAffectedKeys().hasAny(['image']) || isAllowedImage(request.resource.data.image));
-    }
-
     function reviewPath(reviewId) {
       return /databases/$(database)/documents/reviews/$(reviewId);
     }
@@ -338,11 +327,12 @@ service cloud.firestore {
         && isValidProductCreateBase(productId)
         && (isProductScanCreate() || isProductCreateWithFirstReview(productId));
       // Updates are reserved for real accounts; anonymous sessions only create.
+      // Descriptive fields (name, brand, image, category, ...) are written once
+      // at create time and never changed by a client afterwards.
       allow update: if isRealAccount()
         && hasOnlyProductKeys()
         && (
-          isProductScanUpdate()
-          || isProductReviewStatsUpdate(productId)
+          isProductReviewStatsUpdate(productId)
           || isProductPriceUpdate()
         );
       allow delete: if false;

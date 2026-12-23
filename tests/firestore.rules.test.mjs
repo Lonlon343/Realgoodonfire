@@ -266,7 +266,7 @@ describe('R3 match score clamp parity', () => {
 });
 
 // ───────────────────────────── R4 products ───────────────────────────────
-describe('R4 product create and descriptive updates', () => {
+describe('R4 product create; descriptive fields are never updated', () => {
   it('R4 anonymous create of a scanned product is allowed (createProductIfMissing)', async () => {
     const result = await assertSucceeds(createProductIfMissing(anonDb(), scannedProduct()));
     assert.equal(result.created, true);
@@ -334,9 +334,9 @@ describe('R4 product create and descriptive updates', () => {
     await assertFails(updateDoc(doc(anonDb(), 'products', PRODUCT_ID), { reviewCount: 0 }));
   });
 
-  it('R4 real account descriptive update with a valid image is allowed', async () => {
+  it('R4 real account descriptive update with a valid image is denied', async () => {
     await seedProduct();
-    await assertSucceeds(updateDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), {
+    await assertFails(updateDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), {
       name: 'Hafer Drink Barista',
       nameLower: 'hafer drink barista',
       image: 'https://static.openfoodfacts.org/images/products/400/604/000/0013/front_de.4.400.jpg',
@@ -350,12 +350,43 @@ describe('R4 product create and descriptive updates', () => {
     }));
   });
 
-  it('R4 real account name update on a legacy product with a foreign image is allowed', async () => {
+  it('R4 real account name update on a legacy product with a foreign image is denied', async () => {
     await seedProduct(PRODUCT_ID, { image: LEGACY_IMAGE });
-    await assertSucceeds(updateDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), {
-      name: 'Hafer Drink',
-      nameLower: 'hafer drink',
+    // A different name: writing the stored value again is an empty diff, which
+    // changes nothing and is not a rename.
+    await assertFails(updateDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), {
+      name: 'Hafer Drink Neu',
+      nameLower: 'hafer drink neu',
     }));
+  });
+
+  it("R4 real account cannot rename someone else's product (name only)", async () => {
+    await seedProduct(PRODUCT_ID, { reviewCount: 3, averageRating: 4.3 });
+    await assertFails(updateDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), { name: 'Gekapert' }));
+    assert.equal((await readAsAdmin(`products/${PRODUCT_ID}`)).name, 'Hafer Drink');
+  });
+
+  it("R4 real account cannot change the image of someone else's product", async () => {
+    await seedProduct();
+    await assertFails(updateDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), {
+      image: 'https://images.openfoodfacts.org/images/products/other/front_de.1.400.jpg',
+    }));
+    assert.equal((await readAsAdmin(`products/${PRODUCT_ID}`)).image, OFF_IMAGE);
+  });
+
+  it("R4 real account cannot change the category of someone else's product", async () => {
+    await seedProduct();
+    await assertFails(updateDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), { category: 'Snacks' }));
+    assert.equal((await readAsAdmin(`products/${PRODUCT_ID}`)).category, 'Getränke');
+  });
+
+  it('R4 real account cannot smuggle a name change into a price merge', async () => {
+    await seedProduct();
+    await assertFails(setDoc(
+      doc(realDb('user-a'), 'products', PRODUCT_ID),
+      { price: 2.49, name: 'Gekapert', nameLower: 'gekapert' },
+      { merge: true }
+    ));
   });
 
   it('R4 real-account stats update on a legacy product with a foreign image is allowed', async () => {
