@@ -380,13 +380,64 @@ describe('R4 product create; descriptive fields are never updated', () => {
     assert.equal((await readAsAdmin(`products/${PRODUCT_ID}`)).category, 'Getränke');
   });
 
-  it('R4 real account cannot smuggle a name change into a price merge', async () => {
+  // Each descriptive field with a valid new value (the seed has other values).
+  const DESCRIPTIVE_CHANGES = {
+    name: 'Gekapert',
+    brand: 'Fremdmarke',
+    image: 'https://images.openfoodfacts.org/images/products/other/front_de.1.400.jpg',
+    nutriScore: 'e',
+    category: 'Snacks',
+    nameLower: 'gekapert',
+    brandLower: 'fremdmarke',
+  };
+
+  ['brand', 'nutriScore', 'nameLower', 'brandLower'].forEach((field) => {
+    it(`R4 real account cannot change ${field} of someone else's product`, async () => {
+      await seedProduct();
+      const before = (await readAsAdmin(`products/${PRODUCT_ID}`))[field];
+      assert.notEqual(before, DESCRIPTIVE_CHANGES[field]);
+      await assertFails(updateDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), { [field]: DESCRIPTIVE_CHANGES[field] }));
+      assert.equal((await readAsAdmin(`products/${PRODUCT_ID}`))[field], before);
+    });
+  });
+
+  it('R4 real account cannot smuggle any descriptive field into a price merge', async () => {
     await seedProduct();
-    await assertFails(setDoc(
-      doc(realDb('user-a'), 'products', PRODUCT_ID),
-      { price: 2.49, name: 'Gekapert', nameLower: 'gekapert' },
-      { merge: true }
-    ));
+    const db = realDb('user-a');
+
+    for (const [field, value] of Object.entries(DESCRIPTIVE_CHANGES)) {
+      await assertFails(setDoc(doc(db, 'products', PRODUCT_ID), { price: 2.49, [field]: value }, { merge: true }));
+    }
+
+    // Control: the same merge without a descriptive field is accepted.
+    await assertSucceeds(setDoc(doc(db, 'products', PRODUCT_ID), { price: 2.49 }, { merge: true }));
+  });
+
+  it('R4 real account cannot smuggle any descriptive field into a valid stats transaction', async () => {
+    await seedProduct(PRODUCT_ID, { reviewCount: 2, averageRating: 4.5 });
+    const db = realDb('user-b');
+    const statsBatch = (extra) => {
+      const reviewRef = doc(collection(db, 'reviews'));
+      const batch = writeBatch(db);
+      batch.set(reviewRef, buildReviewPayload(reviewInput({ rating: 3 }), authUserFor('user-b'), null, serverTimestamp()));
+      batch.update(doc(db, 'products', PRODUCT_ID), {
+        reviewCount: 3,
+        averageRating: 4,
+        lastReviewId: reviewRef.id,
+        ...extra,
+      });
+      return batch.commit();
+    };
+
+    for (const [field, value] of Object.entries(DESCRIPTIVE_CHANGES)) {
+      await assertFails(statsBatch({ [field]: value }));
+    }
+
+    // Control: the same review plus stats without a descriptive field is accepted.
+    await assertSucceeds(statsBatch({}));
+    const stored = await readAsAdmin(`products/${PRODUCT_ID}`);
+    assert.equal(stored.reviewCount, 3);
+    assert.equal(stored.name, 'Hafer Drink');
   });
 
   it('R4 real-account stats update on a legacy product with a foreign image is allowed', async () => {
