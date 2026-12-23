@@ -6,8 +6,9 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // A real account is any signed-in user that is not the anonymous session every
-    // client receives on startup. Only real accounts may create content.
+    // A real account is any signed-in user that is not an anonymous session
+    // (older app versions created one on startup; the app no longer does). Only
+    // real accounts may create content.
     function isRealAccount() {
       return isSignedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
@@ -294,7 +295,7 @@ service cloud.firestore {
         && isValidOptionalPrice(request.resource.data.get('price', null));
     }
 
-    // Scanner import (anonymous sessions allowed): empty counters.
+    // Scanner import (real accounts, see allow create): empty counters.
     function isProductScanCreate() {
       return request.resource.data.reviewCount == 0
         && request.resource.data.averageRating == 0
@@ -323,12 +324,12 @@ service cloud.firestore {
 
     match /products/{productId} {
       allow read: if true;
-      // First import of a product (scanner: anonymous session allowed), or the
-      // product created together with its first review (real accounts).
-      allow create: if isSignedIn()
+      // First import of a product by the scanner, or the product created
+      // together with its first review. Both need a real account.
+      allow create: if isRealAccount()
         && isValidProductCreateBase(productId)
         && (isProductScanCreate() || isProductCreateWithFirstReview(productId));
-      // Updates are reserved for real accounts; anonymous sessions only create.
+      // Updates are reserved for real accounts as well.
       // Descriptive fields (name, brand, image, category, ...) are written once
       // at create time and never changed by a client afterwards.
       allow update: if isRealAccount()
