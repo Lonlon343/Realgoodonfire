@@ -54,17 +54,62 @@ export const normalizeProductImage = (value) => {
 };
 
 // ── Map OpenFoodFacts tags to one of the app categories ──
+// Each tag ("en:soft-drinks") is compared word by word ("soft", "drinks") with
+// whole keywords, never as a substring: "tea" must not hit "steaks". The first
+// category in this order with a matching word wins; no match -> default.
+const CATEGORY_MATCHERS = [
+  {
+    category: 'Getränke',
+    keywords: [
+      'beverage', 'beverages', 'drink', 'drinks', 'water', 'waters', 'juice', 'juices',
+      'soda', 'sodas', 'coffee', 'coffees', 'tea', 'teas', 'getränke', 'boisson', 'boissons',
+    ],
+  },
+  {
+    category: 'Snacks',
+    keywords: [
+      'snack', 'snacks', 'chips', 'crisps', 'cracker', 'crackers', 'cookie', 'cookies',
+      'sweets', 'candy', 'candies', 'chocolate', 'chocolates', 'biscuit', 'biscuits',
+      'confectionery', 'confectioneries', 'süßwaren', 'confiserie', 'confiseries',
+    ],
+  },
+  {
+    category: 'Kühlware',
+    keywords: [
+      'dairy', 'dairies', 'milk', 'milks', 'milch', 'cheese', 'cheeses', 'käse',
+      'yogurt', 'yogurts', 'yoghurt', 'yoghurts', 'joghurt', 'fresh', 'refrigerated',
+      'meat', 'meats', 'fleisch', 'wurst', 'sausages',
+    ],
+  },
+];
+
+// Words of one tag without its language prefix ("en:", "de:"), lowercase.
+const tagWords = (tag) => {
+  if (typeof tag !== 'string') {
+    return [];
+  }
+
+  const value = tag.trim().toLowerCase().replace(/^[a-z]{2,3}:/, '');
+  return value.split(/[-\s]+/).filter(Boolean);
+};
+
+// Umbrella tags that mix food and drink ("plant-based-foods-and-beverages",
+// "vegetable-based-foods-and-beverages") say nothing about the product type.
+const isMixedUmbrellaTag = (words) => words.includes('foods') && words.includes('beverages');
+
 export function mapCategory(offTags = []) {
-  const joined = offTags.map((t) => t.toLowerCase()).join(' ');
+  const words = new Set();
 
-  const matchers = [
-    { category: 'Getränke', keywords: ['beverage', 'drink', 'water', 'juice', 'soda', 'coffee', 'tea', 'getränke', 'boisson'] },
-    { category: 'Snacks', keywords: ['snack', 'chip', 'cracker', 'cookie', 'sweet', 'candy', 'chocolate', 'biscuit', 'süßware', 'confiserie'] },
-    { category: 'Kühlware', keywords: ['dairy', 'milk', 'milch', 'cheese', 'käse', 'yogurt', 'joghurt', 'fresh', 'refrigerat', 'kühl', 'meat', 'fleisch', 'wurst'] },
-  ];
+  (Array.isArray(offTags) ? offTags : []).forEach((tag) => {
+    const parts = tagWords(tag);
 
-  for (const { category, keywords } of matchers) {
-    if (keywords.some((kw) => joined.includes(kw))) return category;
+    if (!isMixedUmbrellaTag(parts)) {
+      parts.forEach((word) => words.add(word));
+    }
+  });
+
+  for (const { category, keywords } of CATEGORY_MATCHERS) {
+    if (keywords.some((keyword) => words.has(keyword))) return category;
   }
 
   return DEFAULT_PRODUCT_CATEGORY;
