@@ -29,7 +29,7 @@ export const ffmpegPath = () => {
   return binary;
 };
 
-const ffmpeg = async (args) => {
+export const ffmpeg = async (args) => {
   try {
     return await run(ffmpegPath(), ['-hide_banner', '-loglevel', 'error', '-y', ...args], {
       maxBuffer: 64 * 1024 * 1024,

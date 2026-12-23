@@ -52,6 +52,8 @@ test('spec token values', () => {
   assert.equal(token('accent-strong'), '#0E7490');
   assert.equal(token('accent-soft'), '#E6FAFB');
   assert.equal(token('accent-muted'), '#A5EDF2');
+  assert.equal(token('accent-deep'), '#0B6478');
+  assert.equal(token('page'), '#FDFDFD');
 });
 
 test('text contrast meets WCAG AA (4.5:1)', () => {
@@ -88,6 +90,14 @@ test('secondary text on the coral fade meets AA', () => {
   const fadeStart = css.match(/\.bg-brand-fade\s*{[^}]*?(#[0-9A-Fa-f]{6})/)[1];
   const ratio = contrast('#475569', fadeStart); // slate-600
   assert.ok(ratio >= 4.5, `slate-600 on ${fadeStart}: ${ratio.toFixed(2)} < 4.5`);
+});
+
+test('small coral and turquoise text on the darkest point of the coral fade meets AA', () => {
+  const fadeStart = css.match(/\.bg-brand-fade\s*{[^}]*?(#[0-9A-Fa-f]{6})/)[1];
+  for (const name of ['brand-deep', 'accent-deep']) {
+    const ratio = contrast(token(name), fadeStart);
+    assert.ok(ratio >= 4.5, `${name} on ${fadeStart}: ${ratio.toFixed(2)} < 4.5`);
+  }
 });
 
 test('no green accent classes outside category palettes', () => {

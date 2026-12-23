@@ -14,15 +14,22 @@
   /* Akzent: Türkis (Komplementär zur Koralle), auch für Erfolgs- und Zustimmungs-Zustände.
      accent = leuchtend, nur Flächen, Balken, dekorative Ränder (trägt keine Bedeutung allein);
      accent-mid = Symbole und Ränder mit Bedeutung (3,2:1);
-     accent-strong = türkise Schrift (5,4:1 auf Weiß, 5,0:1 auf accent-soft). */
+     accent-strong = türkise Schrift (5,4:1 auf Weiß, 5,0:1 auf accent-soft);
+     accent-deep = türkise Schrift auf dem Korallen-Verlauf (5,6:1 auf dessen dunkelster Stelle). */
   --color-accent: #14C8D4;
   --color-accent-mid: #0E9FB0;
   --color-accent-strong: #0E7490;
   --color-accent-soft: #E6FAFB;
   --color-accent-muted: #A5EDF2;
+  --color-accent-deep: #0B6478;
   --color-realbg: #FAFAFA;
+  /* Seitenhintergrund (Startseite, Feed, Landing). */
+  --color-page: #FDFDFD;
   --radius-squircle: 1.5rem;
 }
+
+/* Niedrige Fenster (kurze Laptop-Viewports, Zoom): kompaktes Layout der Landing. */
+@custom-variant short (@media (max-height: 620px));
 
 @layer utilities {
   .squircle {
