@@ -84,9 +84,11 @@ source of truth. After a change is merged, publish them:
 npx firebase-tools deploy --only firestore:rules,firestore:indexes
 ```
 
-Anonymous sign-in must be enabled in Firebase Authentication: the app signs
-every visitor in anonymously. Scanning (owner decision 2026-12-23), reviews,
-dupes, votes and reports require a real account; guests can browse and read.
+The app no longer uses anonymous sign-in. Scanning (owner decision
+2026-12-23), product creation, reviews, dupes, votes and reports require a real
+account; guests can browse and read. Once this version is live (web and app),
+the "Anonymous" provider can be disabled in the Firebase console under
+Authentication, and the old anonymous users can be deleted there.
 
 ## Android
 

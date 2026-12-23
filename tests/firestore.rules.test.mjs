@@ -70,6 +70,8 @@ const anonDb = (uid = 'anon-1') => testEnv
   .authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } })
   .firestore();
 
+const unauthDb = () => testEnv.unauthenticatedContext().firestore();
+
 const realDb = (uid, name = 'Anna') => testEnv
   .authenticatedContext(uid, { name, firebase: { sign_in_provider: 'password' } })
   .firestore();
@@ -267,26 +269,38 @@ describe('R3 match score clamp parity', () => {
 
 // ───────────────────────────── R4 products ───────────────────────────────
 describe('R4 product create; descriptive fields are never updated', () => {
-  it('R4 anonymous create of a scanned product is allowed (createProductIfMissing)', async () => {
-    const result = await assertSucceeds(createProductIfMissing(anonDb(), scannedProduct()));
+  it('R4 anonymous create of a scanned product is denied (createProductIfMissing)', async () => {
+    await assertFails(createProductIfMissing(anonDb(), scannedProduct()));
+    assert.equal(await readAsAdmin(`products/${PRODUCT_ID}`), null);
+  });
+
+  it('R4 create of a scanned product without any sign-in is denied', async () => {
+    const payload = buildProductCreatePayload(scannedProduct(), serverTimestamp());
+    await assertFails(setDoc(doc(unauthDb(), 'products', PRODUCT_ID), payload));
+    assert.equal(await readAsAdmin(`products/${PRODUCT_ID}`), null);
+  });
+
+  it('R4 real account create of the same scanned product is allowed (createProductIfMissing)', async () => {
+    const result = await assertSucceeds(createProductIfMissing(realDb('user-a'), scannedProduct()));
     assert.equal(result.created, true);
+    assert.equal((await readAsAdmin(`products/${PRODUCT_ID}`)).reviewCount, 0);
   });
 
   it('R4 scanner does not write when the product already exists', async () => {
     await seedProduct(PRODUCT_ID, { image: LEGACY_IMAGE, reviewCount: 3, averageRating: 4.3 });
-    const result = await assertSucceeds(createProductIfMissing(anonDb(), scannedProduct()));
+    const result = await assertSucceeds(createProductIfMissing(realDb('user-a'), scannedProduct()));
     assert.equal(result.created, false);
     assert.equal(result.data.reviewCount, 3);
   });
 
   it('R4 create with a non-numeric product id is denied', async () => {
     const payload = buildProductCreatePayload(scannedProduct('abc-product'), serverTimestamp());
-    await assertFails(setDoc(doc(anonDb(), 'products', 'abc-product'), payload));
+    await assertFails(setDoc(doc(realDb('user-a'), 'products', 'abc-product'), payload));
   });
 
   it('R4 create with a 7-digit product id is denied', async () => {
     const payload = buildProductCreatePayload(scannedProduct('1234567'), serverTimestamp());
-    await assertFails(setDoc(doc(anonDb(), 'products', '1234567'), payload));
+    await assertFails(setDoc(doc(realDb('user-a'), 'products', '1234567'), payload));
   });
 
   it('R4 create with image http://evil.example/p.gif is denied', async () => {
@@ -294,7 +308,7 @@ describe('R4 product create; descriptive fields are never updated', () => {
       ...buildProductCreatePayload(scannedProduct(), serverTimestamp()),
       image: 'http://evil.example/p.gif',
     };
-    await assertFails(setDoc(doc(anonDb(), 'products', PRODUCT_ID), payload));
+    await assertFails(setDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), payload));
   });
 
   it('R4 create with an http (not https) OpenFoodFacts image is denied', async () => {
@@ -302,13 +316,13 @@ describe('R4 product create; descriptive fields are never updated', () => {
       ...buildProductCreatePayload(scannedProduct(), serverTimestamp()),
       image: 'http://images.openfoodfacts.org/images/products/x.jpg',
     };
-    await assertFails(setDoc(doc(anonDb(), 'products', PRODUCT_ID), payload));
+    await assertFails(setDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), payload));
   });
 
   it('R4 create with an empty image is allowed', async () => {
     const payload = buildProductCreatePayload(scannedProduct(PRODUCT_ID, { image_front_url: '' }), serverTimestamp());
     assert.equal(payload.image, '');
-    await assertSucceeds(setDoc(doc(anonDb(), 'products', PRODUCT_ID), payload));
+    await assertSucceeds(setDoc(doc(realDb('user-a'), 'products', PRODUCT_ID), payload));
   });
 
   it('R4 create with a long OpenFoodFacts brand is truncated by the client and allowed', async () => {
@@ -318,7 +332,7 @@ describe('R4 product create; descriptive fields are never updated', () => {
     });
     assert.equal(Array.from(product.brand).length, 120);
     assert.equal(Array.from(product.name).length, 200);
-    await assertSucceeds(createProductIfMissing(anonDb(), product));
+    await assertSucceeds(createProductIfMissing(realDb('user-a'), product));
   });
 
   it('R4 anonymous update of the product name is denied', async () => {

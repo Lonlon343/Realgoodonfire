@@ -16,7 +16,6 @@ import {
   startAfter,
   where,
 } from 'firebase/firestore';
-import { signInAnonymously } from 'firebase/auth';
 import {
   getHypeProducts,
   getNewestProducts as fetchNewestProducts,
@@ -56,20 +55,14 @@ const TOP_DUPES_LIMIT = 5;
 // loading state ends even when Auth or Firestore stall (lookup 10 s + this).
 const PRODUCT_WRITE_TIMEOUT_MS = 8000;
 const USER_REVIEWS_LIMIT = 100;
-// The scanner may create a product from an anonymous session. Waits for the
-// auth state and signs in anonymously once if needed; false = skip the write.
-const ensureSignedInForProductWrite = async () => {
+// Only real accounts may create products (firestore.rules). Waits for the
+// auth state; false = no real account signed in, skip the write.
+const hasRealAccountForProductWrite = async () => {
   try {
     await auth.authStateReady();
-
-    if (auth.currentUser) {
-      return true;
-    }
-
-    await signInAnonymously(auth);
-    return Boolean(auth.currentUser);
+    return Boolean(auth.currentUser && !auth.currentUser.isAnonymous);
   } catch (error) {
-    console.warn('Anmeldung für das Speichern des Produkts fehlgeschlagen:', error);
+    console.warn('Anmeldestatus für das Speichern des Produkts unbekannt:', error);
     return false;
   }
 };
@@ -380,13 +373,13 @@ export const ShopProvider = ({ children }) => {
       let resolvedProductData = productData;
 
       // Create the product document only when it is missing; an existing
-      // document is never rewritten by a scan. If no session is available the
+      // document is never rewritten by a scan. Without a real account the
       // write is skipped: the review transaction can create the product later.
       // After PRODUCT_WRITE_TIMEOUT_MS the scan goes on without the stored
       // counters; a write still in flight may finish in the background.
       try {
         const write = await withTimeout((async () => {
-          if (!(await ensureSignedInForProductWrite())) {
+          if (!(await hasRealAccountForProductWrite())) {
             return { written: false };
           }
 

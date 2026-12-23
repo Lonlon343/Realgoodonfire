@@ -86,14 +86,15 @@ export const LegalContent = ({ onOpenAccountDeletion, onOpenCommunityRules }) =>
         </p>
       </Section>
 
-      <Section title="3. Anonyme Sitzung">
+      <Section title="3. Nutzung ohne Konto">
         <p>
-          Beim ersten Start legt die App über „Firebase Authentication“ der Google Ireland
-          Limited (Gordon House, Barrow Street, Dublin 4, Irland) automatisch eine anonyme
-          Sitzung an. Sie besteht aus einer zufälligen Kennung ohne Namen oder E-Mail-Adresse und
-          wird im lokalen Speicher deines Geräts abgelegt. Wir brauchen sie, damit gescannte
-          Produkte in der gemeinsamen Produktdatenbank gespeichert werden können und unsere
-          Datenbank vor Missbrauch geschützt ist. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.
+          Ohne Konto kannst du Produkte, Bewertungen und Alternativen ansehen. Dafür legen wir
+          keine Kennung für dich an. Frühere Versionen der App haben beim ersten Start über
+          „Firebase Authentication“ der Google Ireland Limited (Gordon House, Barrow Street,
+          Dublin 4, Irland) eine anonyme Sitzung angelegt: eine zufällige Kennung ohne Namen oder
+          E-Mail-Adresse im lokalen Speicher deines Geräts. Diese Version legt keine anonyme
+          Sitzung mehr an. Ist auf deinem Gerät noch eine gespeichert, entfernt die App sie beim
+          nächsten Start.
         </p>
       </Section>
 
