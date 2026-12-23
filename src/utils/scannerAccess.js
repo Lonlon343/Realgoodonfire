@@ -1,6 +1,6 @@
-// Scanning needs a real account (owner decision 2026-12-23). The anonymous
-// session that every visitor gets on start does not count: AuthContext exposes
-// it as `currentUser === null`.
+// Scanning needs a real account (owner decision 2026-12-23). Guests have
+// `currentUser === null`; AuthContext never exposes an anonymous session (an
+// old one left by an earlier app version is removed on start).
 
 export const SCANNER_ACCESS = Object.freeze({
   LOADING: 'loading', // auth state not known yet: show neither camera nor hint

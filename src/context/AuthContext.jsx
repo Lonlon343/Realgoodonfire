@@ -1,11 +1,10 @@
 // FILE: src/context/AuthContext.jsx
-import { createContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useState, useEffect, useCallback, useRef } from 'react';
 import {
   createUserWithEmailAndPassword,
   deleteUser,
   onAuthStateChanged,
   sendPasswordResetEmail,
-  signInAnonymously,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -14,6 +13,7 @@ import {
 import { auth, db, googleProvider } from '../firebase';
 import { isGoogleLoginAvailable } from '../utils/platform';
 import { deleteReviewsOfUser } from '../services/firestoreWrites';
+import { AUTH_SESSION_ACTION, getAuthSessionAction, removeAnonymousSession } from '../utils/authSession';
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext();
@@ -70,10 +70,6 @@ const signedInRecently = (user) => {
   return Number.isFinite(lastSignIn) && Date.now() - lastSignIn < RECENT_LOGIN_WINDOW_MS;
 };
 
-const startAnonymousSession = () => signInAnonymously(auth).catch((error) => {
-  console.error('Anonyme Anmeldung fehlgeschlagen:', error);
-});
-
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
@@ -84,41 +80,44 @@ export const AuthProvider = ({ children }) => {
   // React would not re-render. Bumping this counter forces the provider (and
   // with it the new context value) to render the new display name.
   const [, setProfileVersion] = useState(0);
+  // uid of the leftover anonymous session being removed, so a repeated
+  // listener call does not start a second cleanup.
+  const removingAnonymousUidRef = useRef(null);
 
+  // No anonymous session is created: without a user the visitor is a guest.
+  // A session left by an older app version is removed first (see
+  // utils/authSession.js); authLoading stays true until that is done, so the
+  // UI never shows it as signed in. After the cleanup the listener fires with
+  // null, which ends in the guest state and starts nothing new (no loop).
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (!user) {
-        // Every client gets an anonymous session so Firestore rules can require
-        // request.auth for all writes (e.g. the barcode scanner saving products).
-        // The anonymous user is NOT treated as logged in anywhere in the UI.
+      const action = getAuthSessionAction(user);
+
+      if (action === AUTH_SESSION_ACTION.REMOVE_ANONYMOUS) {
         setCurrentUser(null);
-        signInAnonymously(auth).catch((error) => {
-          console.error('Anonyme Anmeldung fehlgeschlagen:', error);
+
+        if (removingAnonymousUidRef.current === user.uid) {
+          return;
+        }
+
+        removingAnonymousUidRef.current = user.uid;
+        removeAnonymousSession(user, {
+          deleteUserFn: deleteUser,
+          signOutFn: () => signOut(auth),
+        }).finally(() => {
+          removingAnonymousUidRef.current = null;
           setAuthLoading(false);
         });
         return;
       }
 
-      setCurrentUser(user.isAnonymous ? null : user);
-      if (!user.isAnonymous) {
+      setCurrentUser(action === AUTH_SESSION_ACTION.SIGNED_IN ? user : null);
+      if (action === AUTH_SESSION_ACTION.SIGNED_IN) {
         setAuthError(null);
       }
       setAuthLoading(false);
     });
     return unsubscribe;
-  }, []);
-
-  // A failed anonymous sign-in (offline start) is retried when the browser is
-  // back online.
-  useEffect(() => {
-    const handleOnline = () => {
-      if (!auth.currentUser) {
-        startAnonymousSession();
-      }
-    };
-
-    window.addEventListener('online', handleOnline);
-    return () => window.removeEventListener('online', handleOnline);
   }, []);
 
   const clearAuthError = useCallback(() => {
