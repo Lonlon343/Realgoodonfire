@@ -258,7 +258,9 @@ service cloud.firestore {
         && getAfter(reviewPath(reviewId)).data.userId == request.auth.uid;
     }
 
-    // Float-safe running average; the client rounds to one decimal (max 0.05).
+    // Float-safe running average. The client stores the unrounded value, which
+    // matches this recomputation; the 0.06 tolerance still admits older clients
+    // that rounded to one decimal (max error 0.05).
     function averageIsValid(oldAverage, oldCount, rating, newAverage) {
       return newAverage is number
         && newAverage >= 0

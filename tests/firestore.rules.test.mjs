@@ -518,6 +518,29 @@ describe('R5 review and product stats in one transaction', () => {
     }));
   });
 
+  it('R5 unrounded average is accepted and stored at full precision', async () => {
+    await seedProduct(PRODUCT_ID, { reviewCount: 2, averageRating: 4.5 });
+    await assertSucceeds(writeReviewWithStats(realDb('user-b'), reviewInput({ rating: 4 }), authUserFor('user-b'), null));
+    const stored = await readAsAdmin(`products/${PRODUCT_ID}`);
+    assert.equal(stored.reviewCount, 3);
+    assert.equal(stored.averageRating, 13 / 3);
+  });
+
+  it('R5 average 0.2 off the recomputed value is denied', async () => {
+    await seedProduct(PRODUCT_ID, { reviewCount: 2, averageRating: 4.5 });
+    const db = realDb('user-b');
+    const reviewRef = doc(collection(db, 'reviews'));
+    await assertFails(runTransaction(db, async (transaction) => {
+      await transaction.get(doc(db, 'products', PRODUCT_ID));
+      transaction.set(reviewRef, buildReviewPayload(reviewInput({ rating: 4 }), authUserFor('user-b'), null, serverTimestamp()));
+      transaction.update(doc(db, 'products', PRODUCT_ID), {
+        reviewCount: 3,
+        averageRating: (13 / 3) + 0.2,
+        lastReviewId: reviewRef.id,
+      });
+    }));
+  });
+
   it('R5 anonymous review with stats is denied', async () => {
     await seedProduct(PRODUCT_ID, { reviewCount: 2, averageRating: 4.5 });
     await assertFails(writeReviewWithStats(anonDb('anon-b'), reviewInput(), authUserFor('anon-b', 'Foodie'), null));

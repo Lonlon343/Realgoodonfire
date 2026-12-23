@@ -112,8 +112,13 @@ export const buildProductCreatePayload = (product, createdAt) => ({
   averageRating: 0,
 });
 
+// Running average at full float precision. It is never rounded before storing:
+// a rounded value fed back into the next step drifts and finally freezes (after
+// ~100 reviews one more review no longer moves a one-decimal value). The views
+// round for display only (toFixed(1)). Same formula as averageIsValid in
+// firestore.rules, so the stored value matches the rules' recomputation.
 export const computeNextAverageRating = (currentAverage, currentCount, rating) => (
-  Math.round((((currentAverage * currentCount) + rating) / (currentCount + 1)) * 10) / 10
+  ((currentAverage * currentCount) + rating) / (currentCount + 1)
 );
 
 export const buildReviewPayload = (review, authUser, parsedPrice, createdAt) => ({
