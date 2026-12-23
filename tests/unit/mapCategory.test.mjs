@@ -3,14 +3,13 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_PRODUCT_CATEGORY, mapCategory } from '../../src/services/payloads.js';
 
-// Real tag lists, copied verbatim, fetched on 2026-12-23.
-// Source A: https://world.openfoodfacts.org/api/v2/product/<barcode>?fields=product_name,categories_tags
-// Source B: https://search.openfoodfacts.org/search (field `categories` of the hit)
+// Real tag lists, copied verbatim, fetched on 2026-12-23 from the endpoint and
+// field the app reads (`categories_tags`):
+// https://world.openfoodfacts.org/api/v2/product/<barcode>?fields=product_name,categories_tags
 const REAL_PRODUCTS = [
   {
     barcode: '5449000000996',
     name: 'Coca-Cola Original',
-    source: 'A',
     tags: [
       'en:beverages-and-beverages-preparations', 'en:beverages', 'en:non-alcoholic-beverages', 'en:soft-drinks',
       'en:carbonated-drinks', 'en:flavoured-soft-drinks', 'en:sodas', 'en:colas', 'en:caffeinated-colas',
@@ -21,14 +20,12 @@ const REAL_PRODUCTS = [
   {
     barcode: '3274080005003',
     name: 'isabelle (spring water)',
-    source: 'A',
     tags: ['en:beverages-and-beverages-preparations', 'en:beverages', 'en:waters', 'en:spring-waters', 'en:unsweetened-beverages'],
     expected: 'Getränke',
   },
   {
     barcode: '8076800195057',
     name: 'Spaghetti Nº5 (Barilla)',
-    source: 'A',
     tags: [
       'en:plant-based-foods-and-beverages', 'en:plant-based-foods', 'en:cereals-and-potatoes',
       'en:cereals-and-their-products', 'en:pastas-and-dumplings', 'en:pastas', 'en:cereal-pastas',
@@ -39,7 +36,6 @@ const REAL_PRODUCTS = [
   {
     barcode: '3017620422003',
     name: 'Nutella',
-    source: 'A',
     tags: [
       'en:breakfasts', 'en:desserts', 'en:spreads', 'en:sweet-spreads', 'fr:pates-a-tartiner', 'en:chocolate-spreads',
       'en:hazelnut-spreads', 'en:cocoa-and-hazelnuts-spreads', 'en:confectionary-based-spreads',
@@ -49,7 +45,6 @@ const REAL_PRODUCTS = [
   {
     barcode: '5053990156009',
     name: 'Pringles Original',
-    source: 'B',
     tags: [
       'en:plant-based-foods-and-beverages', 'en:plant-based-foods', 'en:fruits-and-vegetables-based-foods', 'en:snacks',
       'en:vegetable-based-foods-and-beverages', 'en:cereals-and-potatoes', 'en:salty-snacks', 'en:vegetables-based-foods',
@@ -61,7 +56,6 @@ const REAL_PRODUCTS = [
   {
     barcode: '3033490004521',
     name: 'Danone le nature 125 g x 4',
-    source: 'B',
     tags: [
       'en:dairies', 'en:fermented-foods', 'en:desserts', 'en:fermented-milk-products', 'en:dairy-desserts',
       'en:fermented-dairy-desserts', 'en:yogurts', 'en:plain-fermented-dairy-desserts', 'en:cow-milk-yogurts',
@@ -72,15 +66,13 @@ const REAL_PRODUCTS = [
   {
     barcode: '0007789045349',
     name: 'Oktoberfest bratwurst',
-    source: 'B',
-    tags: ['en:meats-and-their-products', 'en:meats', 'en:prepared-meats', 'en:sausages'],
+    tags: ['en:meats-and-their-products', 'en:prepared-meats', 'en:meats', 'en:sausages'],
     expected: 'Kühlware',
   },
   {
     // Drinkable yogurt: tagged as beverage and dairy; drinks are checked first.
     barcode: '3033491485756',
     name: 'Yaourt à boire fraise framboise',
-    source: 'B',
     tags: [
       'en:beverages-and-beverages-preparations', 'en:beverages', 'en:dairies', 'en:fermented-foods',
       'en:fermented-milk-products', 'en:desserts', 'en:dairy-desserts', 'en:dairy-drinks', 'en:fermented-dairy-desserts',
