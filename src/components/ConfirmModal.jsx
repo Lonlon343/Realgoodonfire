@@ -35,7 +35,7 @@ export const ConfirmModal = ({
         onClick={onCancel}
       />
 
-      <div className="relative z-10 w-full max-w-sm rounded-squircle bg-realbg p-6 shadow-2xl animate-pop-in">
+      <div className="relative z-10 max-h-full w-full max-w-sm overflow-y-auto overscroll-contain rounded-squircle bg-realbg p-6 shadow-2xl animate-pop-in">
         <button
           type="button"
           onClick={onCancel}

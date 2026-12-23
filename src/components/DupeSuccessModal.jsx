@@ -23,7 +23,7 @@ export const DupeSuccessModal = ({
     <div className="fixed inset-0 z-[120] flex items-center justify-center px-5 pt-safe-5 pb-safe-5" role="dialog" aria-modal="true" aria-labelledby="dupe-success-title">
       <div className="absolute inset-0 bg-black/40 backdrop-blur-md" />
 
-      <div className="relative z-10 w-full max-w-md rounded-squircle bg-white p-6 shadow-2xl animate-pop-in">
+      <div className="relative z-10 max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-squircle bg-white p-6 shadow-2xl animate-pop-in">
         <div className="mb-6 text-center">
           <span className="mb-3 block text-5xl">🎉</span>
           <h2 id="dupe-success-title" className="text-3xl font-bold text-slate-900" style={{ fontFamily: 'Poppins, sans-serif' }}>
