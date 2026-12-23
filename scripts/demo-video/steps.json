@@ -1,0 +1,34 @@
+[
+  {
+    "name": "open app",
+    "time": 0
+  },
+  {
+    "name": "home as guest",
+    "time": 0
+  },
+  {
+    "name": "search",
+    "time": 6.416409969329834
+  },
+  {
+    "name": "scanner",
+    "time": 12.149513959884644
+  },
+  {
+    "name": "rating",
+    "time": 14.749409914016724
+  },
+  {
+    "name": "dupe vote",
+    "time": 28.332200050354004
+  },
+  {
+    "name": "hype",
+    "time": 31.632067918777466
+  },
+  {
+    "name": "profile",
+    "time": 35.93189597129822
+  }
+]

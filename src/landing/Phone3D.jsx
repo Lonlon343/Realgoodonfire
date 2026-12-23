@@ -6,19 +6,26 @@
 // Rendering is on demand (frameloop "demand"): a frame is drawn only for a new
 // video frame, a new still, a pointer move or while the phone still rotates.
 //
+// Chapter changes stay cheap: the still layer is always mounted (its shader is
+// linked once, at mount, and never destroyed), stills are decoded off the main
+// thread (ImageBitmap), the static stage (lights, environment, shadow) is a
+// module constant that React never re-renders, and the component is memoised,
+// so playback reports of the landing do not re-render the canvas.
+//
 // Props
 //   chapter          chapter of CHAPTERS (chapters.js); `rotation: [x, y]`: the
 //                    phone turns (damped) to it; `statusBar`: colour of the
-//                    strip above the video (default #FDFDFD).
+//                    strip above the video (default DEFAULT_STATUS_BAR).
 //   clipSrc          clip of the active chapter (clipUrl). A new value loads
 //                    the clip; it plays from 0 to its end and stops on its last
 //                    frame (no loop, no restart).
 //   posterSrc        first frame of the clip (posterUrl). Shown on the screen
 //                    until the clip has a decoded frame.
 //   stillSrc         string | null. When set, the screen shows this image
-//                    instead of the video (the landing passes the poster while
-//                    loading and the end still for reduced motion, blocked
-//                    autoplay and the stopped state). Playback is not touched.
+//                    instead of the video (the landing passes the chapter's end
+//                    still for reduced motion before the first play and for
+//                    blocked autoplay). Playback is not touched. An ended clip
+//                    simply keeps its last frame.
 //   nextClipSrc      string | null. Clip of the next chapter; preloaded by a
 //                    detached <video preload="auto"> once the active clip has
 //                    its first frame.
@@ -34,13 +41,15 @@
 //                    'blocked'. Reported on change only; every new clip reports
 //                    its first state again.
 //   onContextLost    () => void. The WebGL context was lost (webglcontextlost).
+//                    Pass a stable function: a new one re-renders the canvas.
 //
 // Playback states and the stale-event rules: see playback.js (shared with the
 // flat fallback FlatPhone.jsx).
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
+import { DEFAULT_STATUS_BAR } from './chapters';
 import { createClipVideo, createPlayback } from './playback';
 
 // The display is a status-bar strip (app background, camera hole) above the
@@ -54,7 +63,6 @@ const SCREEN_Y = -STRIP_H / 2; // centre of the video area
 const STRIP_Y = SCREEN_H / 2; // centre of the strip (top of the display)
 const BODY_W = SCREEN_W + 0.05;
 const BODY_H = DISPLAY_H + 0.05;
-const DEFAULT_STATUS_BAR = '#FDFDFD';
 const DEPTH = 0.085;
 const SCREEN_Z = DEPTH / 2 + 0.0008;
 
@@ -90,6 +98,11 @@ const configureScreenTexture = (texture) => {
   texture.minFilter = THREE.LinearFilter;
   return texture;
 };
+
+// Placeholder map of the still layer while no still is shown: the layer keeps
+// one material (and one linked shader program) for its whole life.
+const BLANK_STILL = configureScreenTexture(new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1));
+BLANK_STILL.needsUpdate = true;
 
 const createClipMedia = (initialToken) => {
   const video = createClipVideo();
@@ -135,6 +148,28 @@ const watchVideoFrames = (video, texture, invalidate) => {
   };
 };
 
+// Decodes a still off the main thread (fetch + createImageBitmap) where the
+// browser can, so the GPU upload on a chapter change is a plain copy. WebGL
+// ignores flipY for an ImageBitmap; the UV transform flips it instead (works
+// in every browser, unlike createImageBitmap's imageOrientation option).
+// Falls back to TextureLoader (decode during upload) without createImageBitmap.
+const loadStill = (src, onLoad) => {
+  if (typeof createImageBitmap === 'undefined' || typeof fetch === 'undefined') {
+    new THREE.TextureLoader().load(src, (texture) => onLoad(configureScreenTexture(texture)));
+    return;
+  }
+  new THREE.ImageBitmapLoader().load(src, (bitmap) => {
+    const texture = configureScreenTexture(new THREE.Texture(bitmap));
+    texture.flipY = false;
+    texture.repeat.set(1, -1);
+    texture.offset.set(0, 1);
+    texture.needsUpdate = true;
+    // The bitmap's memory is freed with the texture.
+    texture.addEventListener('dispose', () => bitmap.close());
+    onLoad(texture);
+  });
+};
+
 // Loads an image texture. Keeps the last loaded texture while a new source
 // loads (no black flash); returns null while src is null.
 const useImageTexture = (src) => {
@@ -143,12 +178,12 @@ const useImageTexture = (src) => {
   useEffect(() => {
     if (!src) return undefined;
     let cancelled = false;
-    new THREE.TextureLoader().load(src, (texture) => {
+    loadStill(src, (texture) => {
       if (cancelled) {
         texture.dispose();
         return;
       }
-      setEntry({ src, texture: configureScreenTexture(texture) });
+      setEntry({ src, texture });
     });
     return () => {
       cancelled = true;
@@ -181,6 +216,8 @@ const PhoneScene = ({ rotation, statusBar, reducedMotion, video, videoTexture, s
   const pointer = useRef({ x: 0, y: 0 });
   const invalidate = useThree((s) => s.invalidate);
   const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
   // Display (all corners round) and video area (square top under the strip).
   const displayGeometry = useMemo(() => roundedRectGeometry(SCREEN_W, DISPLAY_H, SCREEN_R), []);
   const screenGeometry = useMemo(() => roundedRectGeometry(SCREEN_W, SCREEN_H, 0, SCREEN_R), []);
@@ -192,6 +229,12 @@ const PhoneScene = ({ rotation, statusBar, reducedMotion, video, videoTexture, s
   }, [displayGeometry, screenGeometry]);
 
   useEffect(() => watchVideoFrames(video, videoTexture, invalidate), [video, videoTexture, invalidate]);
+
+  // Links every shader of the scene once at mount, the hidden still layer
+  // included, so the first still shown later does not compile on the spot.
+  useEffect(() => {
+    gl.compile(scene, camera);
+  }, [gl, scene, camera]);
 
   // A new target rotation starts the damping loop in useFrame; a new strip
   // colour needs one frame.
@@ -249,11 +292,10 @@ const PhoneScene = ({ rotation, statusBar, reducedMotion, video, videoTexture, s
       <mesh geometry={screenGeometry} position={[0, SCREEN_Y, SCREEN_Z]} visible={showVideo}>
         <meshBasicMaterial map={videoTexture} toneMapped={false} />
       </mesh>
-      {imageTexture && (
-        <mesh geometry={screenGeometry} position={[0, SCREEN_Y, SCREEN_Z + 0.0002]}>
-          <meshBasicMaterial map={imageTexture} toneMapped={false} />
-        </mesh>
-      )}
+      {/* Still layer: always mounted (one shader for its whole life), hidden without a still. */}
+      <mesh geometry={screenGeometry} position={[0, SCREEN_Y, SCREEN_Z + 0.0002]} visible={Boolean(imageTexture)}>
+        <meshBasicMaterial map={imageTexture ?? BLANK_STILL} toneMapped={false} />
+      </mesh>
       {/* Punch-hole camera, centred in the status-bar strip. */}
       <group position={[0, STRIP_Y, DEPTH / 2 + 0.0015]}>
         <mesh>
@@ -280,6 +322,23 @@ const PhoneScene = ({ rotation, statusBar, reducedMotion, video, videoTexture, s
     </group>
   );
 };
+
+// Static stage: module constants keep their identity, so React skips them on
+// every re-render and drei's Environment does not re-render its cube map.
+const STAGE = (
+  <>
+    <ambientLight intensity={0.35} />
+    <directionalLight position={[2, 3, 4]} intensity={1.2} />
+    <Environment resolution={128} frames={1}>
+      <Lightformer intensity={2.2} color="#ffffff" position={[0, 3, 2]} scale={[6, 1.5, 1]} />
+      <Lightformer intensity={1.6} color="#FF7A66" position={[-3, 0, 1]} rotation-y={Math.PI / 2} scale={[4, 3, 1]} />
+      <Lightformer intensity={1.4} color="#14C8D4" position={[3, 0.5, 1]} rotation-y={-Math.PI / 2} scale={[4, 3, 1]} />
+    </Environment>
+  </>
+);
+const SHADOWS = (
+  <ContactShadows position={[0, -BODY_H / 2 - 0.12, 0]} opacity={0.35} scale={3} blur={2.6} far={1.2} frames={1} />
+);
 
 const Phone3D = ({
   chapter,
@@ -364,13 +423,7 @@ const Phone3D = ({
       camera={{ position: [0, 0, 3.1], fov: 35 }}
       gl={{ antialias: true, powerPreference: 'low-power', alpha: true }}
     >
-      <ambientLight intensity={0.35} />
-      <directionalLight position={[2, 3, 4]} intensity={1.2} />
-      <Environment resolution={128} frames={1}>
-        <Lightformer intensity={2.2} color="#ffffff" position={[0, 3, 2]} scale={[6, 1.5, 1]} />
-        <Lightformer intensity={1.6} color="#FF7A66" position={[-3, 0, 1]} rotation-y={Math.PI / 2} scale={[4, 3, 1]} />
-        <Lightformer intensity={1.4} color="#14C8D4" position={[3, 0.5, 1]} rotation-y={-Math.PI / 2} scale={[4, 3, 1]} />
-      </Environment>
+      {STAGE}
       <PhoneScene
         rotation={chapter.rotation}
         statusBar={chapter.statusBar ?? DEFAULT_STATUS_BAR}
@@ -381,9 +434,9 @@ const Phone3D = ({
         imageTexture={image}
         onContextLost={onContextLost}
       />
-      <ContactShadows position={[0, -BODY_H / 2 - 0.12, 0]} opacity={0.35} scale={3} blur={2.6} far={1.2} frames={1} />
+      {SHADOWS}
     </Canvas>
   );
 };
 
-export default Phone3D;
+export default memo(Phone3D);

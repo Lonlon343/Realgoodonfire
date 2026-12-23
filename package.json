@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test:unit": "node --test --test-timeout=60000 \"tests/unit/**/*.test.mjs\"",
-    "android:sync": "npm run build && cap sync android",
+    "android:sync": "npm run build && node scripts/strip-landing-media.mjs && cap sync android",
     "android:bundle": "npm run android:sync && cd android && ./gradlew bundleRelease",
     "demo:video": "node scripts/demo-video/start.mjs",
     "demo:chapters": "node scripts/demo-video/chapters.mjs",

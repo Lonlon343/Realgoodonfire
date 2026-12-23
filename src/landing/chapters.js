@@ -67,6 +67,10 @@ export const CHAPTERS = [
   },
 ];
 
+// Status-bar colour when a chapter gives none: the page colour (--color-page
+// in src/index.css; tests/unit/landingChapters.test.mjs keeps both equal).
+export const DEFAULT_STATUS_BAR = '#FDFDFD';
+
 // Poster (first frame): shown until the clip plays. End still (last frame,
 // the chapter's payoff): reduced motion, blocked autoplay, stopped state.
 export const clipUrl = (key) => `/landing/${key}.mp4`;

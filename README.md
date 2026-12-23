@@ -47,14 +47,19 @@ demo data, plays a fixed storyboard in a phone-sized headless Chromium
 login, dupe vote, hype filter, profile) and encodes the frames to H.264.
 Everything runs offline: the Open Food Facts lookup is answered locally and
 any other request to the internet fails the run. Work files (frames, logs,
-failure screenshots, step times `steps.json`) go to `.demo-video/`.
+failure screenshots) go to `.demo-video/`; the step times of the recording
+go to `scripts/demo-video/steps.json` and are committed with the video.
 
 The last stage cuts one clip per landing chapter into
 `public/landing/<key>.mp4`, with its first frame as poster (`<key>.jpg`) and
 its last frame as end still (`<key>-end.jpg`). Chapter bounds live in
 `src/landing/chapters.js` as offsets to the storyboard steps; after tuning
 them, `npm run demo:chapters` re-cuts the clips from the current video and
-the `steps.json` of the same recording.
+its committed `scripts/demo-video/steps.json`.
+
+`npm run android:sync` removes the landing media (`landing/`,
+`demo-video.mp4`, `demo-poster.jpg`) from `dist/` before `cap sync`: the app
+never shows the desktop landing, so they stay out of the Android bundle.
 
 Requirements:
 

@@ -1,6 +1,6 @@
 // Demo video pipeline, run inside `firebase emulators:exec` (see start.mjs):
 // build in emulator mode -> seed -> camera clip -> record -> encode -> chapter clips.
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
@@ -17,6 +17,9 @@ const distDir = path.join(rootDir, 'dist-demo');
 const videoPath = path.join(rootDir, 'public', 'demo-video.mp4');
 const posterPath = path.join(rootDir, 'public', 'demo-poster.jpg');
 const chaptersDir = path.join(rootDir, 'public', 'landing');
+// Step times of the recording behind public/demo-video.mp4, committed so
+// `npm run demo:chapters` and the unit tests work on a fresh checkout.
+const stepsPath = path.join(rootDir, 'scripts', 'demo-video', 'steps.json');
 
 // Placeholder config: the emulator build never talks to a real project.
 const EMULATOR_BUILD_ENV = {
@@ -51,6 +54,7 @@ const main = async () => {
 
   console.log('4/6 Recording the storyboard …');
   const recording = await recordDemo({ rootDir, distDir, workDir, cameraClip });
+  writeFileSync(stepsPath, `${JSON.stringify(recording.steps, null, 2)}\n`);
   console.log(`  ${recording.frames.length} frames captured, barcode via ${recording.scanMode}`);
   if (recording.consoleErrors.length > 0) {
     console.log(`  note: ${recording.consoleErrors.length} console error(s) from the app, see ${path.join(workDir, 'record.log')}`);
@@ -68,7 +72,8 @@ const main = async () => {
   console.log(`  barcode scan: ${recording.scanMode}`);
   console.log(`Poster: ${posterPath} (${(facts.posterBytes / 1e3).toFixed(0)} kB)`);
   printClips(clips, chaptersDir);
-  console.log(`Work files: ${workDir} (step times: steps.json)`);
+  console.log(`Step times: ${stepsPath}`);
+  console.log(`Work files: ${workDir}`);
   console.log(`Done in ${((Date.now() - startedAt) / 1000).toFixed(0)} s.`);
 };
 

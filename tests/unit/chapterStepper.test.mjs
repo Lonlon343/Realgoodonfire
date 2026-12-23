@@ -156,4 +156,11 @@ describe('keyDirection', () => {
     assert.equal(keyDirection('Tab'), 0);
     assert.equal(keyDirection('Enter'), 0);
   });
+
+  it('maps Shift+Space to -1 and leaves the other keys unchanged by Shift', () => {
+    assert.equal(keyDirection(' ', true), -1);
+    assert.equal(keyDirection('ArrowDown', true), 1);
+    assert.equal(keyDirection('PageUp', true), -1);
+    assert.equal(keyDirection('Tab', true), 0);
+  });
 });

@@ -65,7 +65,11 @@ const KEY_DIRECTIONS = {
   PageUp: -1,
 };
 
-/** Map a KeyboardEvent.key to a step direction; unknown keys yield 0. */
-export function keyDirection(key) {
+/**
+ * Map a KeyboardEvent.key to a step direction; unknown keys yield 0.
+ * Shift+Space goes back, as it scrolls up in browsers.
+ */
+export function keyDirection(key, shiftKey = false) {
+  if (key === ' ' && shiftKey) return -1;
   return Object.hasOwn(KEY_DIRECTIONS, key) ? KEY_DIRECTIONS[key] : 0;
 }

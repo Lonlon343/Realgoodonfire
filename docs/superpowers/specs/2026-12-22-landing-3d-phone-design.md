@@ -9,8 +9,10 @@ clear steps. Goal of the page is unchanged: the visitor understands what RealGoo
 QR code to open the app on the phone.
 
 ## Goals
-- The page itself never scrolls. Scrolling (wheel, touchpad), swiping and the arrow keys step through
-  five chapters; only the phone content and the chapter text change.
+- The page itself does not scroll while it fits the window. Scrolling (wheel, touchpad), swiping and
+  the arrow keys step through five chapters; only the phone content and the chapter text change.
+  Low windows get a compact layout; only when even that does not fit (e.g. 200 % zoom) the page
+  scrolls normally as a last resort, and the arrow keys and dots still step the chapters.
 - A real 3D phone (WebGL) shows the app recording on its screen and turns to a new pose per chapter;
   the mouse tilts it slightly.
 - Each chapter plays its clip once and stops on its last frame (Leon, 2026-12-22). Revisiting a
@@ -39,25 +41,29 @@ QR code to open the app on the phone.
 - Stack: `three`, `@react-three/fiber`, `@react-three/drei` (versions from the spike: 0.180 / 9.8 / 10.7),
   loaded with `React.lazy` only by the landing. Spike size: 262 KB gzip for the 3D chunk.
 - Phone: rounded body (`RoundedBox`), screen as a rounded-rect plane with the video as texture,
-  small round punch-hole camera at the top centre (Leon), side buttons. Environment lighting from
+  a status-bar strip in the chapter's app colour above it with a small round punch-hole camera at
+  the top centre (Leon), side buttons. Environment lighting from
   local `Lightformer`s in coral #FF7A66 and turquoise #14C8D4 (no HDR download).
 - Rendering on demand only: a new video frame or an unsettled rotation triggers a frame; idle = no
   rendering. `dpr` capped at 1.5.
-- Chapters (copy from the spike, start/end in seconds of the current demo video):
+- Video delivery (built): one short clip per chapter with a poster and an end still, the next clip
+  preloaded; bounds are step offsets resolved against the recorder's committed step times.
+- Chapters (copy from the spike, start/end in seconds of the spike's demo video):
   Entdecken 0.0–5.8 · Scannen 6.2–13.4 · Bewerten 13.5–26.9 · Dupe-Alarm 27.4–30.7 · Hype Check 31.4–35.2.
 - Step logic: wheel deltas accumulate to a threshold (40), one step per gesture, 850 ms lock; swipe
   > 40 px; ArrowUp/Down, PageUp/Down, Space; dots are buttons. Wheel is ignored while the legal
   modal is open.
 - Layout: left headline, chapter text with `aria-live="polite"`, dots, QR code; right the canvas.
-- Fallbacks: no WebGL → flat phone with the chapter video; `prefers-reduced-motion` → fixed pose,
-  no tilt, chapter changes without animation.
+- Fallbacks: no WebGL 2, a lost context or a failed 3D chunk → flat phone with the chapter video;
+  `prefers-reduced-motion` → fixed pose, no tilt, chapter changes without animation.
 
 ## Settled after the builder check (Claude's calls, for Leon to check)
 - **Pause and reduced motion:** a small round play/replay button sits below the phone (keyboard
   reachable, `aria-label`, turquoise focus ring). Clips longer than 5 s can be paused there (WCAG
   2.2.2). With `prefers-reduced-motion`, or when `play()` is refused (iPad Low Power Mode), the
-  chapter shows its first frame as a still and the button starts it; never a black screen.
-- **Tablet portrait and small widths (< 1024 px):** one column without page scroll — headline and
+  chapter shows its end still (last frame, the chapter's payoff) and the button starts the clip;
+  while a clip loads its poster (first frame) is shown; never a black screen.
+- **Tablet portrait and small widths (< 1024 px):** one column, no page scroll while it fits — headline and
   chapter text on top, phone in the middle (canvas about 50 vh), dots and a smaller QR code at the
   bottom. The QR code is visible at every width.
 - **Look:** the spike's page look is the target (Leon tested it and said "können so bauen"):

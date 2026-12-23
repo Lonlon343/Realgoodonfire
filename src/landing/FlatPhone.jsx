@@ -1,21 +1,23 @@
 // Flat fallback of the landing phone: a CSS phone frame around a plain
-// <video>. Used when WebGL is missing or its context was lost, and as the
-// static placeholder while Phone3D loads (clipSrc null).
+// <video>. Used when WebGL 2 is missing, its context was lost or the 3D phone
+// failed (PhoneErrorBoundary), and as the static placeholder while Phone3D
+// loads (clipSrc null).
 //
 // Props (same meaning as in Phone3D; playback states in playback.js)
 //   clipSrc          clip of the active chapter; null loads no video.
 //   posterSrc        first frame, shown until the clip has a frame.
 //   stillSrc         string | null; when set, an image covers the video.
-//   statusBar        colour of the strip above the video (default #FDFDFD).
+//   statusBar        colour of the strip above the video (default DEFAULT_STATUS_BAR).
 //   autoplay, paused, playToken, onPlaybackChange: see playback.js.
 import { useEffect, useRef, useState } from 'react';
+import { DEFAULT_STATUS_BAR } from './chapters';
 import { createClipVideo, createPlayback } from './playback';
 
 const FlatPhone = ({
   clipSrc = null,
   posterSrc,
   stillSrc = null,
-  statusBar = '#FDFDFD',
+  statusBar = DEFAULT_STATUS_BAR,
   autoplay = false,
   paused = false,
   playToken = 0,

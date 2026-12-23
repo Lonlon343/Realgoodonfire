@@ -1,6 +1,16 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHAPTERS, clipUrl, endStillUrl, posterUrl, resolveChapterTimes } from '../../src/landing/chapters.js';
+import { readFileSync } from 'node:fs';
+import {
+  CHAPTERS,
+  DEFAULT_STATUS_BAR,
+  clipUrl,
+  endStillUrl,
+  posterUrl,
+  resolveChapterTimes,
+} from '../../src/landing/chapters.js';
+
+const readRepoFile = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 // Step times that reproduce the spike bounds measured on the old demo video.
 const SPIKE_STEPS = [
@@ -31,18 +41,9 @@ const SPIKE_BOUNDS = [
   { key: 'hype', start: 31.4, end: 35.2 },
 ];
 
-// steps.json of the recording that produced public/demo-video.mp4 (40.33 s)
-// and the clip bounds checked against its frames.
-const RECORDED_STEPS = [
-  { name: 'open app', time: 0 },
-  { name: 'home as guest', time: 0 },
-  { name: 'search', time: 6.416 },
-  { name: 'scanner', time: 12.15 },
-  { name: 'rating', time: 14.749 },
-  { name: 'dupe vote', time: 28.332 },
-  { name: 'hype', time: 31.632 },
-  { name: 'profile', time: 35.932 },
-];
+// Committed step times of the recording that produced public/demo-video.mp4
+// (40.33 s), and the clip bounds checked against its frames.
+const RECORDED_STEPS = JSON.parse(readRepoFile('scripts/demo-video/steps.json'));
 const RECORDED_DURATION = 40.33;
 const RECORDED_BOUNDS = [
   { key: 'entdecken', start: 0.0, end: 6.316 },
@@ -132,5 +133,10 @@ describe('chapter status-bar colours', () => {
     for (const chapter of CHAPTERS) {
       assert.match(chapter.statusBar ?? '', /^#[0-9A-F]{6}$/i, `chapter "${chapter.key}"`);
     }
+  });
+
+  it('defaults to the page colour token', () => {
+    const page = readRepoFile('src/index.css').match(/--color-page:\s*(#[0-9A-Fa-f]{6})/)[1];
+    assert.equal(DEFAULT_STATUS_BAR.toUpperCase(), page.toUpperCase());
   });
 });

@@ -9,21 +9,21 @@
 **Reference implementation (throwaway):** worktree `.claude/worktrees/spike-3d-phone`, files `src/spike/Phone3D.jsx`, `src/spike/chapters.js`, `src/views/DesktopLandingView.jsx`.
 
 ## Global Constraints
-- The page never scrolls (`h-screen overflow-hidden`); 3D code only via `React.lazy` from the landing.
+- The page does not scroll while it fits the window; low windows get a compact layout, and only content that still does not fit (zoom) scrolls as a last resort. 3D code only via `React.lazy` from the landing.
 - Each chapter plays once and stops on its last frame; revisiting plays it again.
 - Phones keep `MobileGate` behaviour; no `?landing`, `?stats` or `window.__spikeVideo` in shipped code.
 - Colours only from tokens in `src/index.css` (brand, brand-strong, ink, accent, accent-mid, accent-strong, accent-soft, accent-muted); text contrast ≥ 4.5:1.
 - QR code visible at every width; Impressum/Datenschutz always reachable; wheel ignored while the legal modal is open.
-- `prefers-reduced-motion`: fixed pose, no tilt, no autoplay (still + play button).
+- `prefers-reduced-motion`: fixed pose, no tilt, no autoplay (end still + play button).
 - Render on demand only, `dpr={[1, 1.5]}`.
 - Git: English commit messages ending with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; builders commit locally, the overseer pushes.
 
 ## Review Focus
 - Touchpad inertia: one physical swipe must advance exactly one chapter (lock 850 ms, accumulator reset).
-- `play()` rejected (autoplay policy, iPad Low Power Mode): poster shown, button reads "Abspielen", no black screen.
+- `play()` rejected (autoplay policy, iPad Low Power Mode): end still shown, button reads "Abspielen", no black screen.
 - Last chapter + scroll down / first chapter + scroll up: index stays in bounds, no reload of the clip.
 - Window resized across 1024 px: layout switches without page scroll and the canvas resizes.
-- WebGL context lost or unavailable: flat phone with the same chapter clip and controls.
+- WebGL 2 unavailable, context lost or 3D chunk failed: flat phone with the same chapter clip and controls.
 
 ---
 
@@ -44,7 +44,7 @@
 **Interfaces — Produces:**
 - `CHAPTERS: Array<{ key, eyebrow, title, text, rotation: [x, y], from: { step, offset }, to: { step, offset } }>` with copy and rotations from the spike's `chapters.js`; keys `entdecken, scannen, bewerten, dupes, hype`.
 - `resolveChapterTimes(steps: Array<{ name, time }>, chapters, duration): Array<{ key, start, end }>` (exported from `src/landing/chapters.js`, pure; throws on unknown step, start ≥ end, overlap, or bounds outside `[0, duration]`).
-- Clip URLs: `/landing/<key>.mp4` (H.264, `-g 15`, crf 27, faststart, no audio) and `/landing/<key>.jpg` (first frame, poster).
+- Clip URLs: `/landing/<key>.mp4` (H.264, `-g 15`, crf 27, faststart, no audio), `/landing/<key>.jpg` (first frame, poster while loading) and `/landing/<key>-end.jpg` (last frame, end still for reduced motion and blocked autoplay).
 - Step offsets (seconds, relative to the step's video time): entdecken from `home as guest`+0.0 to `search`−0.5 · scannen `search`−0.1 → `rating`−0.9 · bewerten `rating`−0.8 → `dupe vote`−0.4 · dupes `dupe vote`+0.1 → `hype`+0.15 · hype `hype`+0.85 → `profile`+0.5. These reproduce the spike bounds (0.0–5.8, 6.2–13.4, 13.5–26.9, 27.4–30.7, 31.4–35.2); verify against a 2 fps frame grid after cutting and adjust offsets so no clip shows the next screen.
 - Recorder: on every `step(name)` push `{ name, frameIndex: frames.length }`; after recording write `<workDir>/steps.json` as `[{ name, time }]` with `time = frames[frameIndex].timestamp - frames[0].timestamp`.
 - [ ] Tests (`landingChapters.test.mjs`): with the five steps above `resolveChapterTimes` returns the spike bounds ±0.01; unknown step throws; overlapping offsets throw; end beyond duration throws; every chapter has `eyebrow`, `title`, `text`, `rotation`.
@@ -65,7 +65,7 @@
 **Interfaces — Consumes:** Task 1 functions, `CHAPTERS`, `Phone3D`.
 - Layout per spec: ≥ 1024 px two columns (left eyebrow "RealGood", Poppins headline with short subline, chapter block with `aria-live="polite"`, dots as `role="tab"` buttons, hint "Scrollen zum Weiterblättern", QR); < 1024 px one column without page scroll (text top, canvas ~50 vh, dots + smaller QR bottom).
 - Play/replay/pause button below the phone: round, `aria-label` ("Abspielen" / "Pause" / "Nochmal abspielen"), turquoise focus ring, icons from `lucide-react`.
-- Reduced motion: `autoplay={false}`, still + button. No WebGL or context lost: `FlatPhone`.
+- Reduced motion: `autoplay={false}`, end still + button. No WebGL 2, context lost or failed 3D chunk: `FlatPhone`.
 - Wheel listener `passive: false` on window, ignored while `legalOpen`.
 - Remove the old flat-only markup; `public/demo-video.mp4` stays (other uses: README, poster).
 - [ ] Lint, test, build; screenshots of all chapters at 1440×900, 1024×768 and 820×1180 with Playwright; commit.

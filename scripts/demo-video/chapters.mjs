@@ -3,11 +3,11 @@
 // faststart), public/landing/<key>.jpg (first frame of the clip, poster) and
 // public/landing/<key>-end.jpg (last frame of the clip, end still).
 // Chapter bounds come from src/landing/chapters.js, resolved against the
-// step times the recorder wrote to <workDir>/steps.json.
+// step times of the recording (scripts/demo-video/steps.json, committed with
+// public/demo-video.mp4 by `npm run demo:video`).
 //
 // Runs as the last stage of `npm run demo:video` (run.mjs) and on its own as
-// `npm run demo:chapters` (re-cut after tuning offsets; needs the steps.json
-// of the recording that produced public/demo-video.mp4).
+// `npm run demo:chapters` (re-cut after tuning offsets).
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -81,8 +81,7 @@ export const printClips = (clips, outDir) => {
 
 const main = async () => {
   const rootDir = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
-  const workDir = path.resolve(process.env.DEMO_VIDEO_WORKDIR || path.join(rootDir, '.demo-video'));
-  const stepsPath = path.join(workDir, 'steps.json');
+  const stepsPath = path.join(rootDir, 'scripts', 'demo-video', 'steps.json');
   const videoPath = path.join(rootDir, 'public', 'demo-video.mp4');
   const outDir = path.join(rootDir, 'public', 'landing');
 
