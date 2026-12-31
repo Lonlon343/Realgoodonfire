@@ -1,5 +1,5 @@
-// Entry point of `npm run demo:video`: checks the tools, then runs the
-// pipeline (run.mjs) inside the Firestore and Auth emulators. The emulators
+// Entry point of `npm run demo:video` and `npm run store:graphics`: checks the
+// tools, then runs the pipeline (first argument, default run.mjs) inside the Firestore and Auth emulators. The emulators
 // are started and stopped by `firebase emulators:exec`.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -57,7 +57,7 @@ ensureFfmpeg();
 await checkChromium();
 
 const firebaseCli = require.resolve('firebase-tools/lib/bin/firebase.js');
-const pipeline = `"${process.execPath}" scripts/demo-video/run.mjs`;
+const pipeline = `"${process.execPath}" ${process.argv[2] || 'scripts/demo-video/run.mjs'}`;
 const child = spawn(
   process.execPath,
   [firebaseCli, 'emulators:exec', '--only', 'firestore,auth', '--project', 'demo-realgood', pipeline],
