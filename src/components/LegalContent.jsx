@@ -147,9 +147,10 @@ export const LegalContent = ({ onOpenAccountDeletion, onOpenCommunityRules }) =>
 
       <Section title="6. Meldungen und ausgeblendete Nutzer">
         <p>
-          Wenn du eine Bewertung meldest, speichern wir die gemeldete Bewertung, den gewählten
-          Grund, deinen optionalen Freitext, den Zeitpunkt und deine Nutzerkennung. Meldungen
-          sind nicht öffentlich; wir nutzen sie ausschließlich zur Prüfung und Moderation.
+          Wenn du eine Bewertung, einen Nutzer oder einen Dupe meldest, speichern wir die Kennung
+          des gemeldeten Inhalts oder Nutzers, den gewählten Grund, deinen optionalen
+          Freitext, den Zeitpunkt und deine Nutzerkennung. Meldungen sind nicht öffentlich; wir
+          nutzen sie ausschließlich zur Prüfung und Moderation.
           Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.
         </p>
         <p>
@@ -302,7 +303,7 @@ export const AccountDeletionContent = () => (
           Wunsch löschen wir auch diese.
         </li>
         <li>
-          Meldungen, die du zu Bewertungen abgeschickt hast, werden nicht automatisch mitgelöscht.
+          Meldungen, die du abgeschickt hast, werden nicht automatisch mitgelöscht.
           Wir löschen sie, sobald sie bearbeitet sind und nicht mehr gebraucht werden.
         </li>
         <li>
@@ -350,12 +351,17 @@ export const CommunityRulesContent = ({ onOpenPrivacy }) => (
       <p>Deine ehrliche Meinung zu einem Produkt ist willkommen, auch wenn sie kritisch ausfällt.</p>
     </Section>
 
-    <Section title="Bewertungen melden">
+    <Section title="Inhalte und Nutzer melden">
       <p>
         Verstößt eine Bewertung gegen diese Regeln, tippe im Feed oder in den Produktdetails bei der
         Bewertung auf die drei Punkte und dann auf „Bewertung melden“. Wähle einen Grund und tippe
-        auf „Melden“. Zum Melden brauchst du ein Konto. Meldungen sind nicht öffentlich.
+        auf „Melden“.
       </p>
+      <p>
+        Fällt dir eine Person wiederholt auf, wähle dort „Nutzer melden“. Einen Dupe-Vorschlag
+        meldest du auf der Startseite über die drei Punkte an der Karte und „Dupe melden“.
+      </p>
+      <p>Zum Melden brauchst du ein Konto. Meldungen sind nicht öffentlich.</p>
     </Section>
 
     <Section title="Nutzer ausblenden">

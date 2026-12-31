@@ -305,3 +305,36 @@ export const buildDupePayload = ({ originalProduct, dupeProduct, originalPrice, 
     createdAt,
   };
 };
+
+// What a report can point at. Each type is stored in its own field, and a
+// report carries exactly one of them (hasValidReportTarget in firestore.rules).
+export const REPORT_TARGETS = {
+  REVIEW: 'review',
+  USER: 'user',
+  DUPE: 'dupe',
+};
+
+const REPORT_TARGET_FIELDS = {
+  [REPORT_TARGETS.REVIEW]: 'reviewId',
+  [REPORT_TARGETS.USER]: 'reportedUserId',
+  [REPORT_TARGETS.DUPE]: 'reportedDupeId',
+};
+
+export const buildReportPayload = ({ target, reporterUserId, reason, details, createdAt }) => {
+  const targetField = REPORT_TARGET_FIELDS[target?.type];
+
+  if (!targetField || !target.id) {
+    throw new Error('Unbekanntes Ziel der Meldung.');
+  }
+
+  const trimmedDetails = typeof details === 'string' ? details.trim() : '';
+
+  return {
+    [targetField]: target.id,
+    reporterUserId,
+    reason,
+    details: trimmedDetails || null,
+    status: 'pending',
+    createdAt,
+  };
+};

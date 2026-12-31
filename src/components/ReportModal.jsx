@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Flag, X } from 'lucide-react';
 import { useShop } from '../context/useShop';
 import { useAuth } from '../context/useAuth';
+import { REPORT_TARGETS } from '../services/payloads';
 import { useBackHandler } from '../utils/useBackHandler';
 
 const REPORT_REASONS = [
@@ -13,8 +14,15 @@ const REPORT_REASONS = [
 
 const MAX_DETAILS_LENGTH = 500;
 
-export const ReportModal = ({ isOpen, reviewId, onClose, onReported }) => {
-  const { reportReview } = useShop();
+const REPORT_TITLES = {
+  [REPORT_TARGETS.REVIEW]: 'Bewertung melden',
+  [REPORT_TARGETS.USER]: 'Nutzer melden',
+  [REPORT_TARGETS.DUPE]: 'Dupe melden',
+};
+
+// `target` is { type, id, userName? }; null keeps the dialog closed.
+export const ReportModal = ({ target, onClose, onReported }) => {
+  const { reportContent } = useShop();
   const { currentUser } = useAuth();
   const [selectedReason, setSelectedReason] = useState('');
   const [details, setDetails] = useState('');
@@ -27,12 +35,15 @@ export const ReportModal = ({ isOpen, reviewId, onClose, onReported }) => {
   // closed (back button while offline) must not close or reset a dialog that
   // was opened since; it only reports the result to the parent.
   const sendRunRef = useRef(0);
+  const targetType = target?.type ?? null;
+  const targetId = target?.id ?? null;
+  const isOpen = Boolean(targetType && targetId);
 
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
 
-  // Reset the form only when the dialog opens or targets another review.
+  // Reset the form only when the dialog opens or targets something else.
   useEffect(() => {
     sendRunRef.current += 1;
 
@@ -44,7 +55,7 @@ export const ReportModal = ({ isOpen, reviewId, onClose, onReported }) => {
     setDetails('');
     setErrorMessage('');
     setIsSubmitting(false);
-  }, [isOpen, reviewId]);
+  }, [isOpen, targetType, targetId]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -66,9 +77,9 @@ export const ReportModal = ({ isOpen, reviewId, onClose, onReported }) => {
   // Unlike Escape and the close button, back also closes while sending: offline,
   // Firestore's addDoc does not settle, and back must never be a dead end. The
   // write itself cannot be cancelled and still goes out once the app is online.
-  useBackHandler(isOpen && Boolean(reviewId), onClose);
+  useBackHandler(isOpen, onClose);
 
-  if (!isOpen || !reviewId) {
+  if (!isOpen) {
     return null;
   }
 
@@ -99,8 +110,8 @@ export const ReportModal = ({ isOpen, reviewId, onClose, onReported }) => {
     setErrorMessage('');
 
     try {
-      await reportReview(reviewId, currentUser.uid, selectedReason, details);
-      onReported?.(reviewId);
+      await reportContent(target, currentUser.uid, selectedReason, details);
+      onReported?.(target);
       if (isCurrentRun()) onClose?.();
     } catch (error) {
       console.error('Fehler beim Senden der Meldung:', error);
@@ -144,10 +155,12 @@ export const ReportModal = ({ isOpen, reviewId, onClose, onReported }) => {
                 className="text-lg font-bold text-slate-900"
                 style={{ fontFamily: 'Poppins, sans-serif' }}
               >
-                Bewertung melden
+                {REPORT_TITLES[targetType]}
               </h2>
               <p className="text-xs text-slate-500">
-                Hilf uns, die Community sauber zu halten.
+                {target.userName
+                  ? `Du meldest „${target.userName}“.`
+                  : 'Hilf uns, die Community sauber zu halten.'}
               </p>
             </div>
           </div>

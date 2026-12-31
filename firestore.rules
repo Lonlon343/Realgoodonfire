@@ -405,21 +405,27 @@ service cloud.firestore {
       return value == null || (value is string && value.size() <= 500);
     }
 
+    // A report names exactly one target: a review, a user or a dupe. The review
+    // form is the original one and stays valid for older clients.
+    function isReportWithTarget(data, targetField, maxLength) {
+      return data.keys().hasOnly([targetField, 'reporterUserId', 'reason', 'details', 'status', 'createdAt'])
+        && isNonEmptyString(data[targetField], maxLength);
+    }
+
+    function hasValidReportTarget(data) {
+      return isReportWithTarget(data, 'reviewId', 64)
+        || (isReportWithTarget(data, 'reportedUserId', 128) && data.reportedUserId != request.auth.uid)
+        // Dupe ids are two product ids (64 each) joined by an underscore.
+        || isReportWithTarget(data, 'reportedDupeId', 129);
+    }
+
     match /reports/{reportId} {
       // Reports are only readable/writable from the backend (Admin SDK).
       // Clients may create a report for themselves but never read or modify them.
       allow read, update, delete: if false;
       allow create: if isRealAccount()
         && request.resource.data.reporterUserId == request.auth.uid
-        && request.resource.data.keys().hasOnly([
-          'reviewId',
-          'reporterUserId',
-          'reason',
-          'details',
-          'status',
-          'createdAt'
-        ])
-        && isNonEmptyString(request.resource.data.reviewId, 64)
+        && hasValidReportTarget(request.resource.data)
         && isValidReportReason(request.resource.data.reason)
         && isValidReportDetails(request.resource.data.details)
         && request.resource.data.status == 'pending'

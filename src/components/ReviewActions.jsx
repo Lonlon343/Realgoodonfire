@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { EyeOff, Flag, MoreHorizontal } from 'lucide-react';
+import { EyeOff, Flag, MoreHorizontal, UserX } from 'lucide-react';
 import { ConfirmModal } from './ConfirmModal';
 import { useShop } from '../context/useShop';
 import { useBackHandler } from '../utils/useBackHandler';
 
-// Options menu ("…") on a review card: "Bewertung melden" and "Nutzer
-// ausblenden". The parent decides which actions apply; without any action the
-// menu is not rendered. The labels are quoted in the community rules
-// (LegalContent) - change both together.
-export const ReviewActionsMenu = ({ onReport, onHide }) => {
+// Options menu ("…") in the top right corner of a card. The card needs
+// `position: relative`. Items without an `onSelect` are left out; without any
+// item the menu is not rendered.
+const ActionsMenu = ({ label, items }) => {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
 
@@ -34,7 +33,9 @@ export const ReviewActionsMenu = ({ onReport, onHide }) => {
 
   useBackHandler(isOpen, () => setIsOpen(false));
 
-  if (!onReport && !onHide) return null;
+  const activeItems = items.filter((item) => item.onSelect);
+
+  if (activeItems.length === 0) return null;
 
   const runAction = (action) => (event) => {
     event.stopPropagation();
@@ -53,7 +54,7 @@ export const ReviewActionsMenu = ({ onReport, onHide }) => {
           setIsOpen((prev) => !prev);
         }}
         className="flex h-8 w-8 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
-        aria-label="Optionen zur Bewertung"
+        aria-label={label}
         aria-haspopup="menu"
         aria-expanded={isOpen}
       >
@@ -65,33 +66,43 @@ export const ReviewActionsMenu = ({ onReport, onHide }) => {
           role="menu"
           className="absolute right-0 top-9 w-56 rounded-squircle border border-slate-100 bg-white p-1.5 shadow-lg animate-pop-in"
         >
-          {onReport ? (
+          {activeItems.map((item) => (
             <button
+              key={item.key}
               type="button"
               role="menuitem"
-              onClick={runAction(onReport)}
-              className={`${itemClassName} text-red-600 hover:bg-red-50`}
+              onClick={runAction(item.onSelect)}
+              className={`${itemClassName} ${item.isReport ? 'text-red-600 hover:bg-red-50' : 'text-slate-700 hover:bg-slate-50'}`}
             >
-              <Flag size={16} strokeWidth={2} />
-              Bewertung melden
+              <item.icon size={16} strokeWidth={2} />
+              {item.label}
             </button>
-          ) : null}
-          {onHide ? (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={runAction(onHide)}
-              className={`${itemClassName} text-slate-700 hover:bg-slate-50`}
-            >
-              <EyeOff size={16} strokeWidth={2} />
-              Nutzer ausblenden
-            </button>
-          ) : null}
+          ))}
         </div>
       ) : null}
     </div>
   );
 };
+
+// The labels of both menus are quoted in the community rules (LegalContent):
+// change them together. The parent decides which actions apply.
+export const ReviewActionsMenu = ({ onReport, onReportUser, onHide }) => (
+  <ActionsMenu
+    label="Optionen zur Bewertung"
+    items={[
+      { key: 'report', label: 'Bewertung melden', icon: Flag, isReport: true, onSelect: onReport },
+      { key: 'report-user', label: 'Nutzer melden', icon: UserX, isReport: true, onSelect: onReportUser },
+      { key: 'hide', label: 'Nutzer ausblenden', icon: EyeOff, onSelect: onHide },
+    ]}
+  />
+);
+
+export const DupeActionsMenu = ({ onReport }) => (
+  <ActionsMenu
+    label="Optionen zum Dupe"
+    items={[{ key: 'report', label: 'Dupe melden', icon: Flag, isReport: true, onSelect: onReport }]}
+  />
+);
 
 // Confirmation for "Nutzer ausblenden". `review` is the review whose author is
 // hidden; null keeps the dialog closed.

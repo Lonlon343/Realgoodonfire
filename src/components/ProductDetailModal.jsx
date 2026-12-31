@@ -6,6 +6,7 @@ import { HideUserConfirmModal, ReviewActionsMenu } from './ReviewActions';
 import { StarRating } from './StarRating';
 import { useShop } from '../context/useShop';
 import { useAuth } from '../context/useAuth';
+import { REPORT_TARGETS } from '../services/payloads';
 import { formatTimeAgo } from '../utils/formatters';
 import { canHideReviewAuthor } from '../utils/hiddenUsers';
 import { Avatar } from './Avatar';
@@ -27,7 +28,7 @@ export const ProductDetailModal = ({
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState('');
-  const [reportingReviewId, setReportingReviewId] = useState(null);
+  const [reportTarget, setReportTarget] = useState(null);
   const [hidingReview, setHidingReview] = useState(null);
   const [hiddenReviewIds, setHiddenReviewIds] = useState([]);
   const [reportToast, setReportToast] = useState('');
@@ -35,7 +36,7 @@ export const ProductDetailModal = ({
   useEffect(() => {
     if (!isOpen) {
       setHiddenReviewIds([]);
-      setReportingReviewId(null);
+      setReportTarget(null);
       setHidingReview(null);
       setReportToast('');
     }
@@ -47,8 +48,12 @@ export const ProductDetailModal = ({
     return () => window.clearTimeout(timeoutId);
   }, [reportToast]);
 
-  const handleReported = (reviewId) => {
-    setHiddenReviewIds((prev) => (prev.includes(reviewId) ? prev : [...prev, reviewId]));
+  // A reported review disappears for the reporter; a reported user stays
+  // visible until the reporter also hides them.
+  const handleReported = ({ type, id }) => {
+    if (type === REPORT_TARGETS.REVIEW) {
+      setHiddenReviewIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    }
     setReportToast('Danke für deine Meldung. Wir prüfen das.');
   };
 
@@ -293,7 +298,10 @@ export const ProductDetailModal = ({
                     </p>
 
                     <ReviewActionsMenu
-                      onReport={currentUser ? () => setReportingReviewId(review.id) : null}
+                      onReport={currentUser ? () => setReportTarget({ type: REPORT_TARGETS.REVIEW, id: review.id }) : null}
+                      onReportUser={currentUser && canHideReviewAuthor(review, currentUser.uid)
+                        ? () => setReportTarget({ type: REPORT_TARGETS.USER, id: review.userId, userName: review.userName || 'Foodie' })
+                        : null}
                       onHide={canHideReviewAuthor(review, currentUser?.uid ?? null) ? () => setHidingReview(review) : null}
                     />
                   </article>
@@ -333,9 +341,8 @@ export const ProductDetailModal = ({
         </div>
 
         <ReportModal
-          isOpen={Boolean(reportingReviewId)}
-          reviewId={reportingReviewId}
-          onClose={() => setReportingReviewId(null)}
+          target={reportTarget}
+          onClose={() => setReportTarget(null)}
           onReported={handleReported}
         />
 

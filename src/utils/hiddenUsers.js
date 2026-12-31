@@ -118,7 +118,7 @@ export const filterDupesByHiddenUsers = (dupes, hiddenUserIds) => (
   filterByAuthor(dupes, hiddenUserIds, 'createdBy')
 );
 
-// "Nutzer ausblenden" is offered for reviews with an author that are not the
+// "Nutzer ausblenden" (and "Nutzer melden" for accounts) is offered for reviews with an author that are not the
 // viewer's own. `viewerId` is the signed-in uid, or null for guests.
 export const canHideReviewAuthor = (review, viewerId) => (
   typeof review?.userId === 'string' && review.userId !== '' && review.userId !== viewerId
