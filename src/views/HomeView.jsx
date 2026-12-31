@@ -3,10 +3,13 @@ import { Flame, ArrowRightLeft, Hamburger, LogIn, Search, Star, ThumbsDown, Thum
 import { Avatar } from '../components/Avatar';
 import { ProductDetailModal } from '../components/ProductDetailModal';
 import { ConfirmModal } from '../components/ConfirmModal';
+import { ReportModal } from '../components/ReportModal';
+import { DupeActionsMenu } from '../components/ReviewActions';
 import { ProductArtwork } from '../components/ProductArtwork';
 import { StarRating } from '../components/StarRating';
 import { useShop } from '../context/useShop';
 import { useAuth } from '../context/useAuth';
+import { REPORT_TARGETS } from '../services/payloads';
 import { formatPriceDisplay, isDisplayablePrice } from '../utils/pricing';
 import { formatTimeAgo } from '../utils/formatters';
 import { useBackHandler } from '../utils/useBackHandler';
@@ -31,9 +34,25 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [reportTarget, setReportTarget] = useState(null);
+  const [reportedDupeIds, setReportedDupeIds] = useState([]);
+  const [reportToast, setReportToast] = useState('');
   const searchTimeoutRef = useRef(null);
   const dupeCardRefs = useRef(new Map());
   const previousDupePositions = useRef(new Map());
+
+  const visibleDupes = topDupes.filter((dupe) => !reportedDupeIds.includes(dupe.id));
+
+  const handleReported = ({ id }) => {
+    setReportedDupeIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setReportToast('Danke für deine Meldung. Wir prüfen das.');
+  };
+
+  useEffect(() => {
+    if (!reportToast) return undefined;
+    const timeoutId = window.setTimeout(() => setReportToast(''), 3500);
+    return () => window.clearTimeout(timeoutId);
+  }, [reportToast]);
 
   // Single load on mount: trending + newest + recent reviews
   useEffect(() => {
@@ -623,17 +642,22 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
           Dupe Alarm
         </h3>
 
-        {isLoadingHome ? renderDupeSkeletons() : topDupes.length > 0 ? (
+        {isLoadingHome ? renderDupeSkeletons() : visibleDupes.length > 0 ? (
           <div className="space-y-4">
-            {topDupes.map((item) => {
+            {visibleDupes.map((item) => {
               const hasPriceComparison = isDisplayablePrice(item.originalPrice) && isDisplayablePrice(item.dupePrice);
 
               return (
                 <div
                   key={item.id}
                   ref={(node) => setDupeCardRef(item.id, node)}
-                  className="squircle bg-[#F3F4F6] p-5 shadow-[inset_0px_2px_4px_rgba(0,0,0,0.02)] border border-slate-200/50 will-change-transform"
+                  className="relative squircle bg-[#F3F4F6] p-5 shadow-[inset_0px_2px_4px_rgba(0,0,0,0.02)] border border-slate-200/50 will-change-transform"
                 >
+                <DupeActionsMenu
+                  onReport={user && item.createdBy !== user.uid
+                    ? () => setReportTarget({ type: REPORT_TARGETS.DUPE, id: item.id })
+                    : null}
+                />
                 <div className="flex items-center justify-between mb-6 relative">
                   <div className="flex flex-col items-center w-2/5">
                       <button
@@ -821,6 +845,19 @@ export const HomeView = ({ onTabChange, initialDetailProduct, onInitialDetailCon
         onCancel={() => setShowLogoutModal(false)}
       />
 
+      <ReportModal
+        target={reportTarget}
+        onClose={() => setReportTarget(null)}
+        onReported={handleReported}
+      />
+
+      {reportToast ? (
+        <div className="pointer-events-none fixed inset-x-0 bottom-safe-24 z-[150] flex justify-center px-5" role="status">
+          <div className="pointer-events-auto rounded-full bg-slate-900 px-5 py-3 text-sm font-medium text-white shadow-lg">
+            {reportToast}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };

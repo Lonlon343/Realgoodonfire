@@ -23,6 +23,17 @@ export const FIRESTORE_HOST = '127.0.0.1';
 export const FIRESTORE_PORT = 8080;
 export const AUTH_ORIGIN = 'http://127.0.0.1:9099';
 
+// Placeholder config: the emulator build never talks to a real project.
+export const EMULATOR_BUILD_ENV = {
+  VITE_USE_EMULATORS: 'true',
+  VITE_FIREBASE_API_KEY: 'demo-api-key',
+  VITE_FIREBASE_AUTH_DOMAIN: `${PROJECT_ID}.firebaseapp.com`,
+  VITE_FIREBASE_PROJECT_ID: PROJECT_ID,
+  VITE_FIREBASE_STORAGE_BUCKET: `${PROJECT_ID}.appspot.com`,
+  VITE_FIREBASE_MESSAGING_SENDER_ID: '000000000000',
+  VITE_FIREBASE_APP_ID: '1:000000000000:web:0000000000000000',
+};
+
 const reviewerFor = (key) => (key === 'mia' ? DEMO_ACCOUNT : REVIEWERS[key]);
 
 const authFetch = async (path, { method = 'POST', body, admin = false } = {}) => {

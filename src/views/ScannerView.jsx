@@ -63,6 +63,12 @@ const getCameraErrorMessage = (error) => {
   return 'Die Kamera konnte nicht gestartet werden. Prüfe den Kamerazugriff in den Einstellungen oder gib den Barcode unten ein.';
 };
 
+const HEADER_HINTS = {
+  [SCANNER_ACCESS.ALLOWED]: 'Halte einen Barcode vor die Kamera',
+  [SCANNER_ACCESS.LOCKED]: 'Melde dich an, um Produkte zu scannen',
+  [SCANNER_ACCESS.LOADING]: 'Einen Moment …',
+};
+
 export const ScannerView = ({ onTabChange }) => {
   const { fetchProductByBarcode, setCurrentProduct } = useShop();
   const { currentUser, authLoading, setIsLoginModalOpen, clearAuthError } = useAuth();
@@ -158,7 +164,7 @@ export const ScannerView = ({ onTabChange }) => {
       {/* Header */}
       <div className="px-4 py-6 border-b border-slate-200">
         <h2 className="text-2xl font-bold text-center text-brand-strong flex items-center justify-center gap-2"><ScanBarcode size={26} strokeWidth={2} /> Barcode Scanner</h2>
-        <p className="text-center text-slate-500 text-sm mt-2">Halte einen Barcode vor die Kamera</p>
+        <p className="text-center text-slate-500 text-sm mt-2">{HEADER_HINTS[access]}</p>
       </div>
 
       {/* Scanner View */}
@@ -204,7 +210,9 @@ export const ScannerView = ({ onTabChange }) => {
         </div>
       </div>
 
-      {/* Controls */}
+      {/* Controls: nothing here works without an account, so guests only see
+          the login prompt above. */}
+      {access !== SCANNER_ACCESS.LOCKED && (
       <div className="px-4 py-6 space-y-4 border-t border-slate-200">
         {/* Error Message */}
         {errorMsg && (
@@ -248,6 +256,7 @@ export const ScannerView = ({ onTabChange }) => {
           </ul>
         </div>
       </div>
+      )}
     </div>
   );
 };

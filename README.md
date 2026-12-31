@@ -29,6 +29,7 @@ device toolbar of the browser to see the app itself.
 | `npm run preview` | Serve the production build       |
 | `npm run demo:video` | Record the landing page demo video |
 | `npm run demo:chapters` | Re-cut the landing chapter clips |
+| `npm run store:graphics` | Create the Play Store graphics in `docs/play-store/grafiken/` |
 
 ## Demo video
 
@@ -84,6 +85,11 @@ source of truth. After a change is merged, publish them:
 npx firebase-tools deploy --only firestore:rules,firestore:indexes
 ```
 
+Reports (`reports` collection) name exactly one target: `reviewId`,
+`reportedUserId` or `reportedDupeId`. Clients can only create them; read and
+handle them in the Firebase console. Publish the rules before a version that
+reports users or dupes goes live, or those reports are refused.
+
 The app no longer uses anonymous sign-in. Scanning (owner decision
 2026-12-23), product creation, reviews, dupes, votes and reports require a real
 account; guests can browse and read. Once this version is live (web and app),
@@ -99,6 +105,9 @@ npm run android:sync     # web build + copy into android/
 Then open `android/` in Android Studio to run it on a device. The web build
 reads the `VITE_FIREBASE_*` values from `.env`, so a real `.env` must exist
 before syncing a build that is meant for the store.
+
+The app is locked to portrait (`android:screenOrientation` in the manifest).
+Android 16 ignores that lock on large screens such as tablets.
 
 Google login is switched off on every platform for now (decision 2026-12-23):
 the Google provider is disabled in the Firebase project, and a native sign-in

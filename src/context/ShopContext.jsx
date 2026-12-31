@@ -23,6 +23,7 @@ import {
 } from '../services/productService';
 import {
   buildProductFromOpenFoodFacts,
+  buildReportPayload,
   getDupeDocId,
   normalizeBarcode,
 } from '../services/payloads';
@@ -491,11 +492,8 @@ export const ShopProvider = ({ children }) => {
     return createdDupe;
   }, [currentUser, resolveProductPrice]);
 
-  const reportReview = useCallback(async (reviewId, reporterUserId, reason, additionalText = '') => {
-    if (!reviewId) {
-      throw new Error('Review-ID fehlt.');
-    }
-
+  // `target` is { type, id } with a type of REPORT_TARGETS.
+  const reportContent = useCallback(async (target, reporterUserId, reason, details) => {
     if (!reporterUserId) {
       throw new Error('Du musst eingeloggt sein, um eine Meldung zu senden.');
     }
@@ -504,18 +502,13 @@ export const ShopProvider = ({ children }) => {
       throw new Error('Bitte wähle einen Meldegrund aus.');
     }
 
-    const trimmedDetails = typeof additionalText === 'string' ? additionalText.trim() : '';
-
-    const reportPayload = {
-      reviewId,
+    const reportRef = await addDoc(collection(db, 'reports'), buildReportPayload({
+      target,
       reporterUserId,
       reason,
-      details: trimmedDetails || null,
-      status: 'pending',
+      details,
       createdAt: serverTimestamp(),
-    };
-
-    const reportRef = await addDoc(collection(db, 'reports'), reportPayload);
+    }));
     return reportRef.id;
   }, []);
 
@@ -566,7 +559,7 @@ export const ShopProvider = ({ children }) => {
     loadHomeData,
     createDupeLink,
     voteOnDupe,
-    reportReview,
+    reportContent,
     currentProduct,
     trendingProducts,
     newestProducts,

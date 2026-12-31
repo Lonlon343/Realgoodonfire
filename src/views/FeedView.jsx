@@ -9,6 +9,7 @@ import { StoreFilterChips } from '../components/StoreFilterChips';
 import { useShop } from '../context/useShop';
 import { useAuth } from '../context/useAuth';
 import { STORE_FILTERS, normalizeStoreName } from '../data';
+import { REPORT_TARGETS } from '../services/payloads';
 import { formatTimeAgo } from '../utils/formatters';
 import { canHideReviewAuthor } from '../utils/hiddenUsers';
 
@@ -24,7 +25,7 @@ export const FeedView = ({ onTabChange }) => {
   const [hasMore, setHasMore] = useState(true);
   const [detailProduct, setDetailProduct] = useState(null);
   const [activeStore, setActiveStore] = useState('Alle');
-  const [reportingReviewId, setReportingReviewId] = useState(null);
+  const [reportTarget, setReportTarget] = useState(null);
   const [hidingReview, setHidingReview] = useState(null);
   const [hiddenReviewIds, setHiddenReviewIds] = useState([]);
   const [reportToast, setReportToast] = useState('');
@@ -113,8 +114,12 @@ export const FeedView = ({ onTabChange }) => {
     setActiveStore(store);
   };
 
-  const handleReported = (reviewId) => {
-    setHiddenReviewIds((prev) => (prev.includes(reviewId) ? prev : [...prev, reviewId]));
+  // A reported review disappears for the reporter; a reported user stays
+  // visible until the reporter also hides them.
+  const handleReported = ({ type, id }) => {
+    if (type === REPORT_TARGETS.REVIEW) {
+      setHiddenReviewIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    }
     setReportToast('Danke für deine Meldung. Wir prüfen das.');
   };
 
@@ -221,7 +226,10 @@ export const FeedView = ({ onTabChange }) => {
                   </button>
 
                   <ReviewActionsMenu
-                    onReport={currentUser ? () => setReportingReviewId(review.id) : null}
+                    onReport={currentUser ? () => setReportTarget({ type: REPORT_TARGETS.REVIEW, id: review.id }) : null}
+                    onReportUser={currentUser && canHideReviewAuthor(review, currentUser.uid)
+                      ? () => setReportTarget({ type: REPORT_TARGETS.USER, id: review.userId, userName: review.userName || 'Foodie' })
+                      : null}
                     onHide={canHideReviewAuthor(review, currentUser?.uid ?? null) ? () => setHidingReview(review) : null}
                   />
                 </div>
@@ -258,9 +266,8 @@ export const FeedView = ({ onTabChange }) => {
       />
 
       <ReportModal
-        isOpen={Boolean(reportingReviewId)}
-        reviewId={reportingReviewId}
-        onClose={() => setReportingReviewId(null)}
+        target={reportTarget}
+        onClose={() => setReportTarget(null)}
         onReported={handleReported}
       />
 

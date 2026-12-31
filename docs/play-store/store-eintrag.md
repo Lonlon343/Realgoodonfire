@@ -49,8 +49,13 @@ Verpackung.
 
 ## Grafiken
 
-| Grafik | Format | Stand |
+Alle Dateien liegen in `docs/play-store/grafiken/` und entstehen mit
+`npm run store:graphics` aus der echten App mit erfundenen Demo-Daten (keine
+echten Produkte, Marken oder Personen). PNG statt WebP, weil die Play Console
+nur PNG und JPEG annimmt.
+
+| Grafik | Format | Datei |
 | --- | --- | --- |
-| App-Symbol | 512 × 512 PNG | aus `assets/icon.png` ableiten |
-| Feature-Grafik | 1024 × 500 PNG/JPG | fehlt |
-| Screenshots Telefon | mindestens 2, Seitenverhältnis 16:9 oder 9:16 | fehlen; empfohlen: Start, Scanner, Produkt mit Bewertungen, Dupes, Hype-Liste |
+| App-Symbol | 512 × 512 PNG, Koralle bis zum Rand (Play rundet selbst) | `icon-512.png` |
+| Feature-Grafik | 1024 × 500 PNG ohne Transparenz | `feature-1024x500.png` |
+| Screenshots Telefon | 1080 × 1920 PNG (9:16), 2 bis 8 Stück | `screenshot-1-start.png` bis `screenshot-5-hype.png` |

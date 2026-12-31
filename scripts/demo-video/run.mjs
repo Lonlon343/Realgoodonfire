@@ -9,7 +9,7 @@ import { cutChapters, printClips } from './chapters.mjs';
 import { SCANNED_PRODUCT_KEY, productByKey } from './demo-data.mjs';
 import { encodeVideo } from './encode.mjs';
 import { recordDemo } from './record.mjs';
-import { PROJECT_ID, seedDemoData } from './seed.mjs';
+import { EMULATOR_BUILD_ENV, seedDemoData } from './seed.mjs';
 
 const rootDir = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const workDir = path.resolve(process.env.DEMO_VIDEO_WORKDIR || path.join(rootDir, '.demo-video'));
@@ -20,17 +20,6 @@ const chaptersDir = path.join(rootDir, 'public', 'landing');
 // Step times of the recording behind public/demo-video.mp4, committed so
 // `npm run demo:chapters` and the unit tests work on a fresh checkout.
 const stepsPath = path.join(rootDir, 'scripts', 'demo-video', 'steps.json');
-
-// Placeholder config: the emulator build never talks to a real project.
-const EMULATOR_BUILD_ENV = {
-  VITE_USE_EMULATORS: 'true',
-  VITE_FIREBASE_API_KEY: 'demo-api-key',
-  VITE_FIREBASE_AUTH_DOMAIN: `${PROJECT_ID}.firebaseapp.com`,
-  VITE_FIREBASE_PROJECT_ID: PROJECT_ID,
-  VITE_FIREBASE_STORAGE_BUCKET: `${PROJECT_ID}.appspot.com`,
-  VITE_FIREBASE_MESSAGING_SENDER_ID: '000000000000',
-  VITE_FIREBASE_APP_ID: '1:000000000000:web:0000000000000000',
-};
 
 const main = async () => {
   const startedAt = Date.now();

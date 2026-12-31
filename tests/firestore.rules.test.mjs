@@ -27,9 +27,11 @@ import {
 } from 'firebase/firestore';
 import { buildDupeVoteUpdate, calculateDupeMatchScore } from '../src/services/dupeScore.js';
 import {
+  REPORT_TARGETS,
   buildDupePayload,
   buildProductCreatePayload,
   buildProductFromOpenFoodFacts,
+  buildReportPayload,
   buildReviewPayload,
   getDupeDocId,
 } from '../src/services/payloads.js';
@@ -715,6 +717,52 @@ describe('R7 reports and review userName bounds', () => {
     await assertFails(addDoc(collection(realDb('user-b'), 'reports'), reportPayload({
       createdAt: Timestamp.fromDate(new Date('2020-01-01T00:00:00Z')),
     })));
+  });
+
+  const targetPayload = (target, overrides = {}) => {
+    const { reviewId: _reviewId, ...rest } = reportPayload(overrides);
+    return { ...rest, ...target };
+  };
+  const addReport = (db, payload) => addDoc(collection(db, 'reports'), payload);
+
+  it('R7 report of another user is allowed', async () => {
+    await assertSucceeds(addReport(realDb('user-b'), targetPayload({ reportedUserId: 'user-a' })));
+  });
+
+  it('R7 report of a dupe is allowed, up to two 64-character product ids', async () => {
+    await assertSucceeds(addReport(realDb('user-b'), targetPayload({ reportedDupeId: `${'1'.repeat(64)}_${'2'.repeat(64)}` })));
+  });
+
+  it('R7 report of a dupe with an overlong id is denied', async () => {
+    await assertFails(addReport(realDb('user-b'), targetPayload({ reportedDupeId: 'd'.repeat(130) })));
+  });
+
+  it('R7 report of oneself is denied', async () => {
+    await assertFails(addReport(realDb('user-b'), targetPayload({ reportedUserId: 'user-b' })));
+  });
+
+  it('R7 report without a target is denied', async () => {
+    await assertFails(addReport(realDb('user-b'), targetPayload({})));
+  });
+
+  it('R7 report with two targets is denied', async () => {
+    await assertFails(addReport(realDb('user-b'), reportPayload({ reportedUserId: 'user-a' })));
+  });
+
+  it('R7 report of a user in the name of someone else is denied', async () => {
+    await assertFails(addReport(realDb('user-b'), targetPayload({ reportedUserId: 'user-a' }, { reporterUserId: 'user-c' })));
+  });
+
+  it('R7 payloads built by the client are accepted for every target type', async () => {
+    for (const type of Object.values(REPORT_TARGETS)) {
+      await assertSucceeds(addReport(realDb('user-b'), buildReportPayload({
+        target: { type, id: 'some-id' },
+        reporterUserId: 'user-b',
+        reason: 'other',
+        details: ' Text ',
+        createdAt: serverTimestamp(),
+      })));
+    }
   });
 
   it('R7 review with an 80-character userName is allowed', async () => {

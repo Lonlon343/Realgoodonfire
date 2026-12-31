@@ -18,7 +18,7 @@ export const PREVIEW_PORT = 4317;
 
 const VIEWPORT = { width: 390, height: 844 };
 const DEVICE_SCALE_FACTOR = 2;
-const MOBILE_USER_AGENT = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';
+export const MOBILE_USER_AGENT = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';
 const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
 const STEP_TIMEOUT = 20_000;
 
@@ -29,7 +29,7 @@ const VOTED_DUPE = productByKey('skyrdupe');
 const HYPE_CATEGORY = 'Getränke';
 const REVIEW = { stars: 5, price: '1.99', store: 'Lidl', comment: 'Knusprig, würzig, einfach top!' };
 
-const isLocalUrl = (url) => ['data:', 'blob:', 'about:'].includes(url.protocol) || LOCAL_HOSTS.has(url.hostname);
+export const isLocalUrl = (url) => ['data:', 'blob:', 'about:'].includes(url.protocol) || LOCAL_HOSTS.has(url.hostname);
 const isOpenFoodFactsLookup = (url) => url.hostname === 'world.openfoodfacts.org' && url.pathname.startsWith('/api/v2/product/');
 const isAuthPopupHelper = (url) => url.hostname === 'apis.google.com' && url.pathname === '/js/api.js';
 
@@ -54,7 +54,9 @@ const EMOJI_FONT_FILE = path.join(
 );
 const EMOJI_FONT_URL = '/__demo-emoji/noto-color-emoji.woff2';
 const EMOJI_UNICODE_RANGE = 'U+200D,U+20E3,U+2190-21FF,U+2300-23FF,U+24C2,U+25A0-27BF,U+2900-297F,U+2B00-2BFF,U+3030,U+303D,U+3297,U+3299,U+FE0F,U+1F000-1FAFF,U+E0020-E007F';
-const FONT_WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800, 900];
+// Exactly the Poppins faces of src/main.jsx: an emoji-only face at any other
+// weight would win the match and drop the letters to a system font.
+const POPPINS_WEIGHTS = { normal: [400, 500, 600, 700], italic: [800] };
 
 const buildEmojiFontCss = () => {
   const face = (family, weight, style) => `@font-face{font-family:'${family}';font-style:${style};font-weight:${weight};font-display:block;src:url(${EMOJI_FONT_URL}) format('woff2');unicode-range:${EMOJI_UNICODE_RANGE};}`;
@@ -62,7 +64,7 @@ const buildEmojiFontCss = () => {
   return ['normal', 'italic'].flatMap((style) => [
     face('ui-sans-serif', '100 900', style),
     face('Noto Color Emoji', '100 900', style),
-    ...FONT_WEIGHTS.map((weight) => face('Poppins', weight, style)),
+    ...POPPINS_WEIGHTS[style].map((weight) => face('Poppins', weight, style)),
   ]).join('\n');
 };
 
@@ -98,11 +100,19 @@ const EMOJI_FONT_SCRIPT = (css) => {
   }, { once: true });
 };
 
-const assertPortFree = (port, host) => new Promise((resolve, reject) => {
+export const assertPortFree = (port, host) => new Promise((resolve, reject) => {
   const server = net.createServer();
   server.once('error', () => reject(new Error(`Port ${host}:${port} is in use. Stop the process that holds it and run again.`)));
   server.listen(port, host, () => server.close(resolve));
 });
+
+// Installs the emoji font of the recording phone in a browser context.
+export const installEmojiFont = async (context) => {
+  await context.route((url) => isLocalUrl(url) && url.pathname === EMOJI_FONT_URL, (route) => (
+    route.fulfill({ path: EMOJI_FONT_FILE, contentType: 'font/woff2' })
+  ));
+  await context.addInitScript(EMOJI_FONT_SCRIPT, buildEmojiFontCss());
+};
 
 // Visual tap marker, purely an overlay of the recording (not part of the app).
 const TAP_MARKER_SCRIPT = () => {
@@ -260,11 +270,8 @@ export const recordDemo = async ({ rootDir, distDir, workDir, cameraClip }) => {
         blockedRequests.push(url.href);
       }
     });
-    await context.route((url) => isLocalUrl(url) && url.pathname === EMOJI_FONT_URL, (route) => (
-      route.fulfill({ path: EMOJI_FONT_FILE, contentType: 'font/woff2' })
-    ));
     await context.addInitScript(TAP_MARKER_SCRIPT);
-    await context.addInitScript(EMOJI_FONT_SCRIPT, buildEmojiFontCss());
+    await installEmojiFont(context);
 
     const page = await context.newPage();
     page.setDefaultTimeout(STEP_TIMEOUT);
